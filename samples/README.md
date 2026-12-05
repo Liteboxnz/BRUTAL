@@ -35,7 +35,7 @@ Error handling is kept light on purpose. The samples check the failures you're l
 
 - **Foundations:** [HelloCore](Hello/HelloCore.cs), then [HelloMemory](Hello/HelloMemory.cs), [HelloCollections](Hello/HelloCollections.cs) and [HelloStrings](Hello/HelloStrings.cs).
 - **Windowing:** [HelloGlfw](Hello/HelloGlfw.cs) for an empty window, then [HelloImGui](Hello/HelloImGui.cs) for debug UI.
-- **Graphics:** [HelloOpenGl](Hello/HelloOpenGl.cs) for the shortest path to a triangle. For Vulkan, [HelloVulkan](Hello/HelloVulkan.cs) then [DemoVulkan](Demo/DemoVulkan.cs) for the triangle.
+- **Graphics:** [HelloOpenGl](Hello/HelloOpenGl.cs) for the shortest path to a triangle. For Vulkan, [HelloVulkan](Hello/HelloVulkan.cs) then [DemoVulkan](Demo/DemoVulkan.cs) for the triangle. For WebGPU, [HelloWebGpu](Hello/HelloWebGpu.cs) then [DemoWebGpu](Demo/DemoWebGpu.cs). The browser publish is [samples/WebGpuBrowser](WebGpuBrowser).
 - **Audio:** [HelloOpenAl](Hello/HelloOpenAl.cs).
 - **Physics:** [HelloBox2D](Hello/HelloBox2D.cs) or [HelloJolt](Hello/HelloJolt.cs), then their demos.
 
@@ -75,6 +75,7 @@ Error handling is kept light on purpose. The samples check the failures you're l
 | --- | --- |
 | [HelloOpenGl.cs](Hello/HelloOpenGl.cs) | A coloured triangle with OpenGL |
 | [HelloVulkan.cs](Hello/HelloVulkan.cs) | Creating a Vulkan instance, listing GPUs and their queue families, and creating a device |
+| [HelloWebGpu.cs](Hello/HelloWebGpu.cs) | Creating a WebGPU instance, requesting an adapter and a device, and printing the adapter |
 | [HelloVulkanAbstractions.cs](Hello/HelloVulkanAbstractions.cs) | The Vulkan.Abstractions setup helpers, and a vertex input layout built from C# structs |
 | [HelloVulkanVma.cs](Hello/HelloVulkanVma.cs) | Creating a VMA allocator and a mapped buffer, writing to it and reading it back |
 | [HelloShaderC.cs](Hello/HelloShaderC.cs) | Compiling GLSL to SPIR-V with shaderc |
@@ -126,6 +127,8 @@ Error handling is kept light on purpose. The samples check the failures you're l
 | Sample | What it shows |
 | --- | --- |
 | [DemoVulkan.cs](Demo/DemoVulkan.cs) | A coloured triangle with Vulkan, the Vulkan.Abstractions helpers, a VMA-allocated vertex buffer and shaders compiled with ShaderC |
+| [DemoWebGpu.cs](Demo/DemoWebGpu.cs) | A coloured triangle with WebGPU, GLFW and a WGSL shader |
+| [DemoWebGpuImGui.cs](Demo/DemoWebGpuImGui.cs) | Dear ImGui on GLFW and WebGPU, with a button |
 | [DemoGltfViewer.cs](Demo/DemoGltfViewer.cs) | Loading a glTF scene with its node transforms, optimising it with meshoptimizer and drawing it lit with OpenGL. Pass your own `.gltf` or `.glb`, or it builds a torus knot |
 | [DemoTexturedQuad.cs](Demo/DemoTexturedQuad.cs) | Writing a mipmapped texture as KTX2, loading it back and drawing it on a floor with OpenGL, with each mip level tinted |
 | [DemoImGui.cs](Demo/DemoImGui.cs) | Dear ImGui with FreeType fonts and an ImPlot plot, on GLFW and OpenGL |
