@@ -1,15 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-browser</TargetFramework>
+    <TargetFramework>net11.0-browser</TargetFramework>
     <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <!-- browser-wasm still runs on the Mono runtime. Leaving this unset makes the
+         .NET 11 SDK look for a CoreCLR browser pack that this workload does not resolve. -->
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <SelfContained>true</SelfContained>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- .NET 10's wasm workload ships Emscripten 3.1.56, which implements webgpu.h with -sUSE_WEBGPU=1.
-         Newer Emscripten replaced that flag with the emdawnwebgpu port. -->
-    <EmccExtraLDFlags>-sUSE_GLFW=3 -sUSE_WEBGPU=1</EmccExtraLDFlags>
+    <!-- .NET 11's wasm workload ships Emscripten 6, which removed -sUSE_WEBGPU.
+         emdawnwebgpu is the port that implements the current webgpu.h.
+         The workload cache is frozen, so the port has to download into a project cache. -->
+    <EmccExtraLDFlags>-sUSE_GLFW=3 --use-port=emdawnwebgpu</EmccExtraLDFlags>
+    <WasmCachePath>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), 'obj', 'emscripten-cache'))</WasmCachePath>
     <WasmAllowUndefinedSymbols>true</WasmAllowUndefinedSymbols>
     <WasmMainHTMLPath>$(MSBuildProjectDirectory)\index.html</WasmMainHTMLPath>
     <UserSecretsId>c4ecff50-2fed-470a-be5f-8b8385bc8daf</UserSecretsId>

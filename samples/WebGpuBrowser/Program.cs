@@ -6,11 +6,9 @@
  *   dotnet publish samples/WebGpuBrowser -c Release
  * Serve AppBundle (index.html plus _framework). The page needs a canvas with id "canvas".
  *
- * .NET 10's wasm workload (Emscripten 3.1.56) still exports the previous webgpu.h: callback
- * arguments instead of WGPUFuture, and a canvas selector that is a C string with sType 4.
- * This project links with -sUSE_WEBGPU=1, which matches that toolchain, but the C# bindings
- * follow current webgpu.h so they agree with wgpu-native. Drawing starts when those two
- * headers are the same revision.
+ * .NET 11's wasm workload (Emscripten 6) links Dawn's emdawnwebgpu port, which implements
+ * the same webgpu.h as these bindings: WGPUFuture, callback-info structs, and the canvas
+ * surface source. The .NET 10 workload's -sUSE_WEBGPU port is the previous header.
  */
 
 using Brutal.GlfwApi;
@@ -62,7 +60,10 @@ instance.RequestAdapter(found =>
     });
 });
 
-GlfwEmscripten.SetMainLoop(Frame);
+// The infinite-loop flag throws a wasm exception that aborts this runtime, and returning
+// from Main exits the process and cancels the scheduled frame. Schedule the loop, then wait.
+GlfwEmscripten.SetMainLoop(Frame, simulateInfiniteLoop: false);
+await Task.Delay(Timeout.Infinite);
 
 void Frame()
 {

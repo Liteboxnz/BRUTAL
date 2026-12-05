@@ -13,7 +13,7 @@
   <script type="module">
     import { dotnet } from './_framework/dotnet.js';
     const canvas = document.getElementById('canvas');
-    await dotnet.withModuleConfig({ canvas }).run();
+    await dotnet.withModuleConfig({ canvas, noExitRuntime: true }).run();
   </script>
 </body>
 </html>

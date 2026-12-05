@@ -107,7 +107,15 @@ public sealed unsafe partial class Surface : GpuObject
         return new Texture(current.Texture, addRef: false);
     }
 
-    public void Present() => WebGpuException.ThrowIfError(WebGpu.PInvoke.wgpuSurfacePresent(Handle), "wgpuSurfacePresent");
+    public void Present()
+    {
+        // emdawnwebgpu presents the canvas when the animation frame returns. Calling
+        // wgpuSurfacePresent there aborts the runtime.
+        if (OperatingSystem.IsBrowser())
+            return;
+
+        WebGpuException.ThrowIfError(WebGpu.PInvoke.wgpuSurfacePresent(Handle), "wgpuSurfacePresent");
+    }
 
     protected override void AddRef() => WebGpu.PInvoke.wgpuSurfaceAddRef(Handle);
 

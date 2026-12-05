@@ -71,14 +71,16 @@ public static unsafe partial class Glfw
             PInvoke.SetErrorCallback(ErrorUnmanagedCallback);
     }
 
+    // Same native return as the generated imports (the previous callback). A void return
+    // makes the wasm P/Invoke table emit a second, conflicting declaration of the symbol.
     [LibraryImport("glfw", EntryPoint = "glfwSetErrorCallback")]
-    private static partial void BrowserSetErrorCallback(delegate* unmanaged[Cdecl]<int, byte*, void> callback);
+    private static partial void* BrowserSetErrorCallback(delegate* unmanaged[Cdecl]<int, byte*, void> callback);
 
     [LibraryImport("glfw", EntryPoint = "glfwSetMonitorCallback")]
-    private static partial void BrowserSetMonitorCallback(delegate* unmanaged[Cdecl]<GlfwMonitorHandle*, int, void> callback);
+    private static partial void* BrowserSetMonitorCallback(delegate* unmanaged[Cdecl]<GlfwMonitorHandle*, int, void> callback);
 
     [LibraryImport("glfw", EntryPoint = "glfwSetJoystickCallback")]
-    private static partial void BrowserSetJoystickCallback(delegate* unmanaged[Cdecl]<int, int, void> callback);
+    private static partial void* BrowserSetJoystickCallback(delegate* unmanaged[Cdecl]<int, int, void> callback);
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     static void BrowserOnError(int error, byte* description) => OnError(error, description);
