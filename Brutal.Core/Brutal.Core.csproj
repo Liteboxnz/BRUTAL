@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Brutal</RootNamespace>
     <Description>Local build of Brutal.Core so the Browser platform family is available to WebGPU.</Description>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.4.0" />

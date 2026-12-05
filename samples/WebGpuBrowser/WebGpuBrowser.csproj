@@ -18,7 +18,7 @@
     <WasmCachePath>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), 'obj', 'emscripten-cache'))</WasmCachePath>
     <WasmAllowUndefinedSymbols>true</WasmAllowUndefinedSymbols>
     <WasmMainHTMLPath>$(MSBuildProjectDirectory)\index.html</WasmMainHTMLPath>
-    <UserSecretsId>c4ecff50-2fed-470a-be5f-8b8385bc8daf</UserSecretsId>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Brutal.WebGPU\Brutal.WebGPU.csproj" />

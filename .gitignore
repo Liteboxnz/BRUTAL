@@ -10,3 +10,5 @@
 /Brutal.Glfw/obj
 /Brutal.WebGPU/.vs
 /samples/WebGpuBrowser/.vs
+/artifacts
+*.csproj.user

@@ -33,7 +33,8 @@ try
     glfwBackend = new GlfwBackend(window, GlfwBackend.ClientApi.Unknown);
     ui = true;
 }
-catch (DllNotFoundException)
+catch (Exception ex) when (ex is DllNotFoundException or PlatformNotSupportedException
+    || (ex is TypeInitializationException && ex.InnerException is DllNotFoundException or PlatformNotSupportedException))
 {
     ui = false;
 }
