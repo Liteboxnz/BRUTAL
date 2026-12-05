@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Brutal.WebGpuApi</RootNamespace>
+    <Description>WebGPU bindings for the BRUTAL framework. Generated from webgpu.h.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Ahwoo.Brutal.Core" Version="2026.10.4" />
+    <PackageReference Include="Ahwoo.Brutal.Glfw" Version="2026.10.5" />
+    <PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
+  </ItemGroup>
+</Project>

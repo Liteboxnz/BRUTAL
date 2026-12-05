@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- .NET 10's wasm workload ships Emscripten 3.1.56, which implements webgpu.h with -sUSE_WEBGPU=1.
+         Newer Emscripten replaced that flag with the emdawnwebgpu port. -->
+    <EmccExtraLDFlags>-sUSE_GLFW=3 -sUSE_WEBGPU=1</EmccExtraLDFlags>
+    <WasmAllowUndefinedSymbols>true</WasmAllowUndefinedSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Brutal.WebGPU\Brutal.WebGPU.csproj" />
+    <ProjectReference Include="..\..\Brutal.ImGui.Backends\WebGpu.csproj" />
+  </ItemGroup>
+  <Target Name="CopyBrowserIndex" AfterTargets="Publish">
+    <Copy SourceFiles="index.html" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="index.html" DestinationFolder="$(OutputPath)AppBundle" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
