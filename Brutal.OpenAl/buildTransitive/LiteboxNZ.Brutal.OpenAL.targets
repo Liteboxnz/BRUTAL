@@ -1,0 +1,40 @@
+<Project>
+  <!-- Official OpenAL and this package both produce Brutal.OpenAl.dll. Drop the official
+       assembly so the browser loader in this package is the one that runs. Keep the native
+       package: desktop builds still need OpenAL32.dll / libopenal. -->
+  <ItemGroup>
+    <PackageReference Update="Ahwoo.BRUTAL.OpenAl" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.OpenAl" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <Target Name="DropOfficialAhwooOpenAl"
+          AfterTargets="ResolvePackageAssets;ResolveLockFileReferences;ResolveAssemblyReferences"
+          BeforeTargets="FindReferenceAssembliesForReferences;GenerateBuildDependencyFile;CopyFilesToOutputDirectory">
+    <ItemGroup>
+      <ReferencePath Remove="@(ReferencePath)"
+                     Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal')) and !$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal.native'))" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal')) and !$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal.native'))" />
+      <ReferenceDependencyPaths Remove="@(ReferenceDependencyPaths)"
+                                Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal')) and !$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal.native'))" />
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)"
+                             Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal')) and !$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal.native'))" />
+      <ResolvedCompileFileDefinitions Remove="@(ResolvedCompileFileDefinitions)"
+                                     Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal')) and !$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.openal.native'))" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Emscripten's OpenAL port implements alc*/al* on Web Audio. The symbols are only callable
+       if the library is linked and its DllImport name is registered before the wasm P/Invoke
+       table is generated. -->
+  <Target Name="AddOpenAlBrowserLink"
+          BeforeTargets="_GenerateManagedToNative;WasmLinkDotNet"
+          Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <PropertyGroup>
+      <EmccExtraLDFlags>$(EmccExtraLDFlags) -lopenal</EmccExtraLDFlags>
+    </PropertyGroup>
+    <ItemGroup>
+      <_WasmPInvokeModules Include="openal" />
+    </ItemGroup>
+  </Target>
+</Project>

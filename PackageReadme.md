@@ -8,6 +8,7 @@ Web builds require the .NET 11 wasm workload. Target `net11.0-browser` with the 
 <PackageReference Include="LiteboxNZ.Brutal.Glfw" Version="0.1.0-preview.1" />
 <PackageReference Include="LiteboxNZ.Brutal.WebGPU" Version="0.1.0-preview.2" />
 <PackageReference Include="LiteboxNZ.Brutal.ImGui.WebGpu" Version="0.1.0-preview.1" />
+<PackageReference Include="LiteboxNZ.Brutal.OpenAL" Version="0.1.0-preview.1" />
 ```
 
 Official Core, Numerics, ImGui, and ImGui.Backends stay on the Ahwoo packages.
@@ -17,5 +18,7 @@ Official Core, Numerics, ImGui, and ImGui.Backends stay on the Ahwoo packages.
 `LiteboxNZ.Brutal.WebGPU` is the WebGPU binding generated from `webgpu.h`.
 
 `LiteboxNZ.Brutal.ImGui.WebGpu` adds the WebGPU ImGui renderer. It loads beside `Ahwoo.Brutal.ImGui.Backends`.
+
+`LiteboxNZ.Brutal.OpenAL` is the browser-capable OpenAL build. It keeps the `Brutal.OpenAl` assembly name and removes `Ahwoo.BRUTAL.OpenAl` / `Ahwoo.Brutal.OpenAl` from the compile and copy-local set, so the browser loader is the one that runs. Desktop builds still use `Ahwoo.BRUTAL.OpenAl.Native`. On `browser-wasm` the package links Emscripten's OpenAL port (`-lopenal`) and registers the `openal` wasm P/Invoke module. That port implements the core playback API on Web Audio. EFX entry points are not in the port.
 
 A browser app still links GLFW and WebGPU with Emscripten (`-sUSE_GLFW=3 --use-port=emdawnwebgpu`) and registers the `glfw`, `webgpu`, and `emscripten` wasm P/Invoke modules before the managed-to-native table is generated. Dear ImGui's native library is not in that link, and official Core throws from `Platform` on browser-wasm, so ImGui startup has to stay optional until those upstream pieces exist.

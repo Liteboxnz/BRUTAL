@@ -7,8 +7,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Brutal.OpenAlApi</RootNamespace>
-    <IsPackable>false</IsPackable>
-    <Description>OpenAL bindings for BRUTAL. Browser builds call Emscripten's OpenAL port (-lopenal), which plays through Web Audio. The app must register the "openal" wasm P/Invoke module.</Description>
+    <IsPackable>true</IsPackable>
+    <Version>0.1.0-preview.1</Version>
+    <Authors>Liteboxnz</Authors>
+    <PackageId>LiteboxNZ.Brutal.OpenAL</PackageId>
+    <Description>Unofficial browser-capable OpenAL bindings for BRUTAL. Skips the desktop native-library load on browser-wasm and links Emscripten's OpenAL port (-lopenal), which plays through Web Audio. Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
+    <PackageReadmeFile>PackageReadme.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <RepositoryUrl>https://github.com/Liteboxnz/BRUTAL</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Ahwoo.BRUTAL.Core" Version="2026.10.4" />
@@ -17,5 +24,11 @@
     <PackageReference Include="Ahwoo.BRUTAL.OpenAl.Native" Version="2026.10.3" />
     <PackageReference Include="Ahwoo.BRUTAL.Strings" Version="2026.10.2" />
     <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="buildTransitive\LiteboxNZ.Brutal.OpenAL.targets" Pack="true" PackagePath="buildTransitive\" />
+    <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
+    <None Include="LICENSES\BRUTAL-OPENAL-THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>
