@@ -11,13 +11,27 @@
          Newer Emscripten replaced that flag with the emdawnwebgpu port. -->
     <EmccExtraLDFlags>-sUSE_GLFW=3 -sUSE_WEBGPU=1</EmccExtraLDFlags>
     <WasmAllowUndefinedSymbols>true</WasmAllowUndefinedSymbols>
+    <WasmMainHTMLPath>$(MSBuildProjectDirectory)\index.html</WasmMainHTMLPath>
+    <UserSecretsId>c4ecff50-2fed-470a-be5f-8b8385bc8daf</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Brutal.WebGPU\Brutal.WebGPU.csproj" />
     <ProjectReference Include="..\..\Brutal.ImGui.Backends\WebGpu.csproj" />
+    <ProjectReference Include="..\..\Brutal.Glfw\Brutal.Glfw.csproj" />
+    <!-- ImGui.Backends pulls the packaged GLFW assembly. A direct reference with no assets
+         lets the local project win, so the browser static constructor is the one that runs. -->
+    <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.5">
+      <ExcludeAssets>all</ExcludeAssets>
+    </PackageReference>
   </ItemGroup>
-  <Target Name="CopyBrowserIndex" AfterTargets="Publish">
-    <Copy SourceFiles="index.html" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="index.html" DestinationFolder="$(OutputPath)AppBundle" SkipUnchangedFiles="true" />
+  <!-- Statically linked Emscripten ports are only callable if their DllImport names are
+       registered before the wasm P/Invoke table is generated. Without "glfw", Glfw's
+       static constructor fails in NativeLibrary.Load and the page stays black. -->
+  <Target Name="AddBrowserPInvokeModules" BeforeTargets="_GenerateManagedToNative">
+    <ItemGroup>
+      <_WasmPInvokeModules Include="glfw" />
+      <_WasmPInvokeModules Include="webgpu" />
+      <_WasmPInvokeModules Include="emscripten" />
+    </ItemGroup>
   </Target>
 </Project>

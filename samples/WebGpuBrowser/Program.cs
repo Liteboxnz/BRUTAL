@@ -25,8 +25,20 @@ if (!Glfw.Init())
 Glfw.WindowHint(GlfwWindowHint.ClientApi, Glfw.Constants.GLFW_NO_API);
 using var window = Glfw.CreateWindow(new GlfwWindow.CreateInfo { Title = "WebGPU", Size = new int2(800, 600) });
 
-ImGui.CreateContext();
-ImGui.GetIO().IniFilename = null;
+// The browser publish links Emscripten's GLFW, not the native Dear ImGui library.
+var ui = false;
+GlfwBackend? glfwBackend = null;
+try
+{
+    ImGui.CreateContext();
+    ImGui.GetIO().IniFilename = null;
+    glfwBackend = new GlfwBackend(window, GlfwBackend.ClientApi.Unknown);
+    ui = true;
+}
+catch (DllNotFoundException)
+{
+    ui = false;
+}
 
 var instance = Instance.Create();
 var surface = Surface.FromGlfwWindow(instance, window);
@@ -36,7 +48,6 @@ Queue? queue = null;
 GpuBuffer? vertices = null;
 RenderPipeline? pipeline = null;
 WebGpuBackend? renderer = null;
-using var glfwBackend = new GlfwBackend(window, GlfwBackend.ClientApi.Unknown);
 var ready = false;
 var clicks = 0;
 var format = WGPUTextureFormat.BGRA8Unorm;
@@ -65,15 +76,18 @@ void Frame()
         var size = window.FramebufferSize;
         surface.Configure(device, format, (uint)Math.Max(size.X, 1), (uint)Math.Max(size.Y, 1));
         CreateTriangle(device, queue, format);
-        renderer = new WebGpuBackend(
-            new WebGpuBackend.CreateInfo
-            {
-                Device = device,
-                Queue = queue,
-                RenderTargetFormat = format,
-                FramesInFlight = 1,
-            }
-        );
+        if (ui)
+        {
+            renderer = new WebGpuBackend(
+                new WebGpuBackend.CreateInfo
+                {
+                    Device = device,
+                    Queue = queue,
+                    RenderTargetFormat = format,
+                    FramesInFlight = 1,
+                }
+            );
+        }
         ready = true;
     }
 
@@ -154,9 +168,11 @@ unsafe void CreateTriangle(Device gpu, Queue gpuQueue, WGPUTextureFormat targetF
 
 unsafe void Draw()
 {
-    glfwBackend.NewFrame();
-    renderer!.NewFrame();
-    ImGui.NewFrame();
+    if (ui)
+    {
+        glfwBackend!.NewFrame();
+        renderer!.NewFrame();
+        ImGui.NewFrame();
     ImGui.SetNextWindowSize(new float2(280, 100), ImGuiCond.FirstUseEver);
     if (ImGui.Begin("WebGPU"u8))
     {
@@ -168,6 +184,7 @@ unsafe void Draw()
 
     ImGui.End();
     ImGui.Render();
+    }
 
     using var texture = surface.Acquire();
     using var view = texture.CreateView();
@@ -184,7 +201,8 @@ unsafe void Draw()
     pass.SetPipeline(pipeline!);
     pass.SetVertexBuffer(0, vertices!, 0, 60);
     pass.Draw(3);
-    renderer.RenderDrawData(ImGui.GetDrawData(), pass);
+    if (ui)
+        renderer!.RenderDrawData(ImGui.GetDrawData(), pass);
     pass.End();
     using var commands = encoder.Finish();
     queue!.Submit([commands.Handle]);

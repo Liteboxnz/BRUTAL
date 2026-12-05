@@ -12,7 +12,8 @@
   <canvas id="canvas" width="800" height="600"></canvas>
   <script type="module">
     import { dotnet } from './_framework/dotnet.js';
-    await dotnet.run();
+    const canvas = document.getElementById('canvas');
+    await dotnet.withModuleConfig({ canvas }).run();
   </script>
 </body>
 </html>

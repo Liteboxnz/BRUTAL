@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Ahwoo.Brutal.Core" Version="2026.10.4" />
-    <PackageReference Include="Ahwoo.Brutal.Glfw" Version="2026.10.5" />
+    <ProjectReference Include="..\Brutal.Glfw\Brutal.Glfw.csproj" />
     <PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
   </ItemGroup>
 </Project>
