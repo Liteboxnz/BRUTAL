@@ -1,0 +1,9 @@
+<Project>
+  <!-- Dear ImGui's managed bindings P/Invoke "imgui". The desktop package ships a shared
+       library; browser-wasm does not, so the first call throws DllNotFoundException.
+       This archive is the same 1.92.2 docking API, built with the .NET 11 Emscripten 6
+       toolchain. Its file name is the wasm P/Invoke module name. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <NativeFileReference Include="$(MSBuildThisFileDirectory)..\native\browser-wasm\imgui.a" />
+  </ItemGroup>
+</Project>

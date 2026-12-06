@@ -30,9 +30,13 @@
       <ExcludeAssets>all</ExcludeAssets>
     </PackageReference>
   </ItemGroup>
+  <!-- The WebGpu package's targets are not imported through a ProjectReference.
+       The packed buildTransitive file is what NuGet consumers get. -->
+  <Import Project="..\..\Brutal.ImGui.Backends\buildTransitive\LiteboxNZ.Brutal.ImGui.WebGpu.targets" />
   <!-- Statically linked Emscripten ports are only callable if their DllImport names are
        registered before the wasm P/Invoke table is generated. Without "glfw", Glfw's
-       static constructor fails in NativeLibrary.Load and the page stays black. -->
+       static constructor fails in NativeLibrary.Load and the page stays black.
+       "imgui" comes from the native archive's file name. -->
   <Target Name="AddBrowserPInvokeModules" BeforeTargets="_GenerateManagedToNative">
     <ItemGroup>
       <_WasmPInvokeModules Include="glfw" />

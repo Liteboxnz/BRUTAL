@@ -8,10 +8,10 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>Brutal.ImGuiApi.Backends</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.ImGui.WebGpu</PackageId>
-    <Description>Unofficial Dear ImGui WebGPU renderer for BRUTAL. Loaded beside Ahwoo.Brutal.ImGui.Backends. Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
+    <Description>Unofficial Dear ImGui WebGPU renderer for BRUTAL. Loaded beside Ahwoo.Brutal.ImGui.Backends. Browser builds link Dear ImGui's native library (imgui.a) so DllImport("imgui") resolves. Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
     <PackageReadmeFile>PackageReadme.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <RepositoryUrl>https://github.com/Liteboxnz/BRUTAL</RepositoryUrl>
@@ -30,6 +30,9 @@
     <PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="buildTransitive\LiteboxNZ.Brutal.ImGui.WebGpu.targets" Pack="true" PackagePath="buildTransitive\" />
+    <None Include="native\browser-wasm\imgui.a" Pack="true" PackagePath="native\browser-wasm\" />
+    <None Include="native\browser-wasm\LICENSE-DearImGui.txt" Pack="true" PackagePath="\" />
     <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
