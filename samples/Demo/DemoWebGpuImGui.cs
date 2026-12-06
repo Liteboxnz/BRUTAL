@@ -5,6 +5,8 @@
  * imgui_impl_wgpu. Press Escape to close it.
  *
  * Place wgpu_native (or Dawn) next to the application. See Hello/HelloWebGpu.cs.
+ * Ahwoo.Brutal.Glfw is excluded because ImGui.Backends pulls it and WebGPU already
+ * references the local Brutal.Glfw project. Both assemblies are named Brutal.Glfw.
  */
 
 #:property AllowUnsafeBlocks=true
@@ -12,7 +14,7 @@
 #:project ../../Brutal.ImGui.Backends/WebGpu.csproj
 #:package Ahwoo.Brutal.ImGui@2026.10.3
 #:package Ahwoo.Brutal.ImGui.Backends@2026.10.3
-#:package Ahwoo.Brutal.Glfw@2026.10.5
+#:package Ahwoo.Brutal.Glfw@2026.10.5 ExcludeAssets=all
 #:package Ahwoo.Brutal.Numerics@2026.10.2
 
 using Brutal.GlfwApi;

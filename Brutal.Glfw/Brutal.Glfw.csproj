@@ -8,6 +8,9 @@
     <RootNamespace>Brutal.GlfwApi</RootNamespace>
     <IsPackable>true</IsPackable>
     <Version>0.1.0-preview.1</Version>
+    <!-- Ahwoo.Brutal.ImGui.Backends is compiled against Brutal.Glfw 1.0.0.0. This project
+         keeps that assembly version so the browser fork can stand in for the desktop package. -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.Glfw</PackageId>
     <Description>Unofficial browser-capable GLFW bindings for BRUTAL. Skips the desktop native-library load on browser-wasm. Web builds require the .NET 11 wasm workload (net11.0-browser). Temporary until Ahwoo.BRUTAL.Glfw ships the same guard.</Description>

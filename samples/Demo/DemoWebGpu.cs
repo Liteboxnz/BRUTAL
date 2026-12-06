@@ -5,13 +5,14 @@
  * Press Escape to close it.
  *
  * Place wgpu_native (or Dawn) next to the application. See Hello/HelloWebGpu.cs.
+ * Ahwoo.Brutal.Glfw is excluded because WebGPU references the local Brutal.Glfw project.
  * A browser build cannot block in this loop; samples/WebGpuBrowser drives the same kind of
  * frame from emscripten_set_main_loop.
  */
 
 #:property AllowUnsafeBlocks=true
 #:project ../../Brutal.WebGPU/Brutal.WebGPU.csproj
-#:package Ahwoo.Brutal.Glfw@2026.10.5
+#:package Ahwoo.Brutal.Glfw@2026.10.5 ExcludeAssets=all
 #:package Ahwoo.Brutal.Numerics@2026.10.2
 
 using Brutal.GlfwApi;
