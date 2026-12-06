@@ -3606,9 +3606,9 @@ void ImageWithBg(ImTextureRef tex_ref, const ImVec2* image_size, const ImVec2* u
     ImGui::ImageWithBg(tex_ref, *image_size, *uv0, *uv1, *bg_col, *tint_col);
 }
 
-ImTextureID ImDrawCmd_GetTexID(ImDrawCmd* target)
+intptr_t ImDrawCmd_GetTexID(ImDrawCmd* target)
 {
-    return target->GetTexID();
+    return (intptr_t)(target->GetTexID());
 }
 
 void ImDrawData_Clear(ImDrawData* target)
@@ -4546,14 +4546,14 @@ ImTextureRef ImTextureData_GetTexRef(ImTextureData* target)
     return target->GetTexRef();
 }
 
-ImTextureID ImTextureData_GetTexID(ImTextureData* target)
+intptr_t ImTextureData_GetTexID(ImTextureData* target)
 {
-    return target->GetTexID();
+    return (intptr_t)(target->GetTexID());
 }
 
-void ImTextureData_SetTexID(ImTextureData* target, ImTextureID tex_id)
+void ImTextureData_SetTexID(ImTextureData* target, intptr_t tex_id)
 {
-    target->SetTexID(tex_id);
+    target->SetTexID((ImTextureID)(uintptr_t)tex_id);
 }
 
 void ImTextureData_SetStatus(ImTextureData* target, ImTextureStatus status)
@@ -4561,9 +4561,9 @@ void ImTextureData_SetStatus(ImTextureData* target, ImTextureStatus status)
     target->SetStatus(status);
 }
 
-ImTextureID ImTextureRef_GetTexID(ImTextureRef* target)
+intptr_t ImTextureRef_GetTexID(ImTextureRef* target)
 {
-    return target->GetTexID();
+    return (intptr_t)(target->GetTexID());
 }
 
 void Indent(float indent_w)

@@ -12,3 +12,8 @@
 /samples/WebGpuBrowser/.vs
 /artifacts
 *.csproj.user
+/Brutal.ImGui.Backends/native/obj
+/Brutal.ImGui.Backends/native/__pycache__
+/.vs
+/Brutal.OpenAl/obj
+/Brutal.ImGui.Backends/.vs

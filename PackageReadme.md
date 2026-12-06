@@ -7,7 +7,7 @@ Web builds require the .NET 11 wasm workload. Target `net11.0-browser` with the 
 ```xml
 <PackageReference Include="LiteboxNZ.Brutal.Glfw" Version="0.1.0-preview.1" />
 <PackageReference Include="LiteboxNZ.Brutal.WebGPU" Version="0.1.0-preview.2" />
-<PackageReference Include="LiteboxNZ.Brutal.ImGui.WebGpu" Version="0.1.0-preview.2" />
+<PackageReference Include="LiteboxNZ.Brutal.ImGui.WebGpu" Version="0.1.0-preview.3" />
 <PackageReference Include="LiteboxNZ.Brutal.OpenAL" Version="0.1.0-preview.1" />
 ```
 

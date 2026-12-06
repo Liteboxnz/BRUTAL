@@ -8,7 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>Brutal.ImGuiApi.Backends</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.ImGui.WebGpu</PackageId>
     <Description>Unofficial Dear ImGui WebGPU renderer for BRUTAL. Loaded beside Ahwoo.Brutal.ImGui.Backends. Browser builds link Dear ImGui's native library (imgui.a) so DllImport("imgui") resolves. Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
