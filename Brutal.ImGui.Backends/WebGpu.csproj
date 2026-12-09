@@ -23,15 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Brutal.WebGPU\Brutal.WebGPU.csproj" />
     <ProjectReference Include="..\Brutal.ImGui\Brutal.ImGui.csproj" />
-    <!-- The backends package still depends on Ahwoo.Brutal.ImGui. Drop that assembly
-         so the local project, with sequential draw structs, is the one that loads. -->
-    <PackageReference Include="Ahwoo.Brutal.ImGui" Version="2026.10.3">
-      <ExcludeAssets>all</ExcludeAssets>
-    </PackageReference>
     <PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="2026.10.3" />
-    <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.5">
-      <ExcludeAssets>all</ExcludeAssets>
-    </PackageReference>
     <PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
   </ItemGroup>
   <ItemGroup>
@@ -41,4 +33,8 @@
     <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
+  <!-- ProjectReference does not import the packed buildTransitive targets.
+       NuGet consumers of LiteboxNZ.Brutal.ImGui get that file. It drops
+       Ahwoo.BRUTAL.ImGui and leaves Backends, FreeType, and ImGui.Native. -->
+  <Import Project="..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.targets" />
 </Project>

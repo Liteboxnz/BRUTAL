@@ -24,17 +24,11 @@
     <ProjectReference Include="..\..\Brutal.WebGPU\Brutal.WebGPU.csproj" />
     <ProjectReference Include="..\..\Brutal.ImGui.Backends\WebGpu.csproj" />
     <ProjectReference Include="..\..\Brutal.Glfw\Brutal.Glfw.csproj" />
-    <!-- ImGui.Backends pulls the packaged GLFW assembly. A direct reference with no assets
-         lets the local project win, so the browser static constructor is the one that runs. -->
-    <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.5">
-      <ExcludeAssets>all</ExcludeAssets>
-    </PackageReference>
-    <PackageReference Include="Ahwoo.Brutal.ImGui" Version="2026.10.3">
-      <ExcludeAssets>all</ExcludeAssets>
-    </PackageReference>
   </ItemGroup>
-  <!-- The WebGpu package's targets are not imported through a ProjectReference.
-       The packed buildTransitive file is what NuGet consumers get. -->
+  <!-- ProjectReferences do not import the packed buildTransitive targets.
+       Those files are what NuGet consumers get. The ImGui targets drop the
+       official Brutal.ImGui.dll that Backends still pulls in. -->
+  <Import Project="..\..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.targets" />
   <Import Project="..\..\Brutal.ImGui.Backends\buildTransitive\LiteboxNZ.Brutal.ImGui.WebGpu.targets" />
   <!-- Statically linked Emscripten ports are only callable if their DllImport names are
        registered before the wasm P/Invoke table is generated. Without "glfw", Glfw's
