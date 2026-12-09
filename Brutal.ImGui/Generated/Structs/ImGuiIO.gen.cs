@@ -21,7 +21,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImGui layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Explicit, Size = 3064)]
     public unsafe partial struct ImGuiIO
     {
         /// <summary>
@@ -35,6 +35,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>ImGuiConfigFlags ConfigFlags</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(0)]
         public ImGuiConfigFlags ConfigFlags;
 
         /// <summary>
@@ -48,6 +49,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>ImGuiBackendFlags BackendFlags</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(4)]
         public ImGuiBackendFlags BackendFlags;
 
         /// <summary>
@@ -61,6 +63,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>ImVec2 DisplaySize</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(8)]
         public float2 DisplaySize;
 
         /// <summary>
@@ -74,6 +77,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>ImVec2 DisplayFramebufferScale</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(16)]
         public float2 DisplayFramebufferScale;
 
         /// <summary>
@@ -86,6 +90,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>float DeltaTime</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(24)]
         public float DeltaTime;
 
         /// <summary>
@@ -98,6 +103,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>float IniSavingRate</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(28)]
         public float IniSavingRate;
 
         /// <summary>
@@ -112,6 +118,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>const char* IniFilename</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(32)]
         public Ptr<byte> IniFilename;
 
         /// <summary>
@@ -124,6 +131,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>const char* LogFilename</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(40)]
         public Ptr<byte> LogFilename;
 
         /// <summary>
@@ -136,6 +144,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>void* UserData</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(48)]
         public nint UserData;
 
         /// <summary>
@@ -153,6 +162,7 @@ namespace Brutal.ImGuiApi
         ///     Font system
         ///   </para>
         /// </remarks>
+        [FieldOffset(56)]
         public ImFontAtlasPtr Fonts;
 
         /// <summary>
@@ -170,6 +180,7 @@ namespace Brutal.ImGuiApi
         ///     Font system
         ///   </para>
         /// </remarks>
+        [FieldOffset(64)]
         public ImFontPtr FontDefault;
 
         /// <summary>
@@ -187,6 +198,7 @@ namespace Brutal.ImGuiApi
         ///     Font system
         ///   </para>
         /// </remarks>
+        [FieldOffset(72)]
         public Bool8 FontAllowUserScaling;
 
         /// <summary>
@@ -205,6 +217,7 @@ namespace Brutal.ImGuiApi
         ///     Keyboard/Gamepad Navigation options
         ///   </para>
         /// </remarks>
+        [FieldOffset(73)]
         public Bool8 ConfigNavSwapGamepadButtons;
 
         /// <summary>
@@ -224,6 +237,7 @@ namespace Brutal.ImGuiApi
         ///     Keyboard/Gamepad Navigation options
         ///   </para>
         /// </remarks>
+        [FieldOffset(74)]
         public Bool8 ConfigNavMoveSetMousePos;
 
         /// <summary>
@@ -241,6 +255,7 @@ namespace Brutal.ImGuiApi
         ///     Keyboard/Gamepad Navigation options
         ///   </para>
         /// </remarks>
+        [FieldOffset(75)]
         public Bool8 ConfigNavCaptureKeyboard;
 
         /// <summary>
@@ -259,6 +274,7 @@ namespace Brutal.ImGuiApi
         ///     Keyboard/Gamepad Navigation options
         ///   </para>
         /// </remarks>
+        [FieldOffset(76)]
         public Bool8 ConfigNavEscapeClearFocusItem;
 
         /// <summary>
@@ -277,6 +293,7 @@ namespace Brutal.ImGuiApi
         ///     Keyboard/Gamepad Navigation options
         ///   </para>
         /// </remarks>
+        [FieldOffset(77)]
         public Bool8 ConfigNavEscapeClearFocusWindow;
 
         /// <summary>
@@ -295,6 +312,7 @@ namespace Brutal.ImGuiApi
         ///     Keyboard/Gamepad Navigation options
         ///   </para>
         /// </remarks>
+        [FieldOffset(78)]
         public Bool8 ConfigNavCursorVisibleAuto;
 
         /// <summary>
@@ -312,6 +330,7 @@ namespace Brutal.ImGuiApi
         ///     Keyboard/Gamepad Navigation options
         ///   </para>
         /// </remarks>
+        [FieldOffset(79)]
         public Bool8 ConfigNavCursorVisibleAlways;
 
         /// <summary>
@@ -330,6 +349,7 @@ namespace Brutal.ImGuiApi
         ///     Docking options (when ImGuiConfigFlags_DockingEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(80)]
         public Bool8 ConfigDockingNoSplit;
 
         /// <summary>
@@ -348,6 +368,7 @@ namespace Brutal.ImGuiApi
         ///     Docking options (when ImGuiConfigFlags_DockingEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(81)]
         public Bool8 ConfigDockingWithShift;
 
         /// <summary>
@@ -366,6 +387,7 @@ namespace Brutal.ImGuiApi
         ///     Docking options (when ImGuiConfigFlags_DockingEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(82)]
         public Bool8 ConfigDockingAlwaysTabBar;
 
         /// <summary>
@@ -385,6 +407,7 @@ namespace Brutal.ImGuiApi
         ///     Docking options (when ImGuiConfigFlags_DockingEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(83)]
         public Bool8 ConfigDockingTransparentPayload;
 
         /// <summary>
@@ -404,6 +427,7 @@ namespace Brutal.ImGuiApi
         ///     Viewport options (when ImGuiConfigFlags_ViewportsEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(84)]
         public Bool8 ConfigViewportsNoAutoMerge;
 
         /// <summary>
@@ -422,6 +446,7 @@ namespace Brutal.ImGuiApi
         ///     Viewport options (when ImGuiConfigFlags_ViewportsEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(85)]
         public Bool8 ConfigViewportsNoTaskBarIcon;
 
         /// <summary>
@@ -441,6 +466,7 @@ namespace Brutal.ImGuiApi
         ///     Viewport options (when ImGuiConfigFlags_ViewportsEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(86)]
         public Bool8 ConfigViewportsNoDecoration;
 
         /// <summary>
@@ -461,6 +487,7 @@ namespace Brutal.ImGuiApi
         ///     Viewport options (when ImGuiConfigFlags_ViewportsEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(87)]
         public Bool8 ConfigViewportsNoDefaultParent;
 
         /// <summary>
@@ -482,6 +509,7 @@ namespace Brutal.ImGuiApi
         ///     Viewport options (when ImGuiConfigFlags_ViewportsEnable is set)
         ///   </para>
         /// </remarks>
+        [FieldOffset(88)]
         public Bool8 ConfigViewportPlatformFocusSetsImGuiFocus;
 
         /// <summary>
@@ -501,6 +529,7 @@ namespace Brutal.ImGuiApi
         ///     This may keep evolving during 1.92.x releases. Expect some turbulence.
         ///   </code>
         /// </remarks>
+        [FieldOffset(89)]
         public Bool8 ConfigDpiScaleFonts;
 
         /// <summary>
@@ -519,6 +548,7 @@ namespace Brutal.ImGuiApi
         ///     This may keep evolving during 1.92.x releases. Expect some turbulence.
         ///   </code>
         /// </remarks>
+        [FieldOffset(90)]
         public Bool8 ConfigDpiScaleViewports;
 
         /// <summary>
@@ -539,6 +569,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(91)]
         public Bool8 MouseDrawCursor;
 
         /// <summary>
@@ -560,6 +591,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(92)]
         public Bool8 ConfigMacOSXBehaviors;
 
         /// <summary>
@@ -579,6 +611,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(93)]
         public Bool8 ConfigInputTrickleEventQueue;
 
         /// <summary>
@@ -597,6 +630,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(94)]
         public Bool8 ConfigInputTextCursorBlink;
 
         /// <summary>
@@ -615,6 +649,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(95)]
         public Bool8 ConfigInputTextEnterKeepActive;
 
         /// <summary>
@@ -634,6 +669,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(96)]
         public Bool8 ConfigDragClickToInputText;
 
         /// <summary>
@@ -654,6 +690,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(97)]
         public Bool8 ConfigWindowsResizeFromEdges;
 
         /// <summary>
@@ -673,6 +710,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(98)]
         public Bool8 ConfigWindowsMoveFromTitleBarOnly;
 
         /// <summary>
@@ -693,6 +731,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(99)]
         public Bool8 ConfigWindowsCopyContentsWithCtrlC;
 
         /// <summary>
@@ -712,6 +751,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(100)]
         public Bool8 ConfigScrollbarScrollByPage;
 
         /// <summary>
@@ -731,6 +771,7 @@ namespace Brutal.ImGuiApi
         ///     (you can visualize and interact with all options in 'Demo-&gt;Configuration')
         ///   </code>
         /// </remarks>
+        [FieldOffset(104)]
         public float ConfigMemoryCompactTimer;
 
         /// <summary>
@@ -749,6 +790,7 @@ namespace Brutal.ImGuiApi
         ///     (other variables, ones which are expected to be tweaked within UI code, are exposed in ImGuiStyle)
         ///   </code>
         /// </remarks>
+        [FieldOffset(108)]
         public float MouseDoubleClickTime;
 
         /// <summary>
@@ -767,6 +809,7 @@ namespace Brutal.ImGuiApi
         ///     (other variables, ones which are expected to be tweaked within UI code, are exposed in ImGuiStyle)
         ///   </code>
         /// </remarks>
+        [FieldOffset(112)]
         public float MouseDoubleClickMaxDist;
 
         /// <summary>
@@ -785,6 +828,7 @@ namespace Brutal.ImGuiApi
         ///     (other variables, ones which are expected to be tweaked within UI code, are exposed in ImGuiStyle)
         ///   </code>
         /// </remarks>
+        [FieldOffset(116)]
         public float MouseDragThreshold;
 
         /// <summary>
@@ -804,6 +848,7 @@ namespace Brutal.ImGuiApi
         ///     (other variables, ones which are expected to be tweaked within UI code, are exposed in ImGuiStyle)
         ///   </code>
         /// </remarks>
+        [FieldOffset(120)]
         public float KeyRepeatDelay;
 
         /// <summary>
@@ -822,6 +867,7 @@ namespace Brutal.ImGuiApi
         ///     (other variables, ones which are expected to be tweaked within UI code, are exposed in ImGuiStyle)
         ///   </code>
         /// </remarks>
+        [FieldOffset(124)]
         public float KeyRepeatRate;
 
         /// <summary>
@@ -853,6 +899,7 @@ namespace Brutal.ImGuiApi
         ///     - Recovery after error/exception: record stack sizes with ErrorRecoveryStoreState(), disable assert, set log callback (to e.g. trigger high-level breakpoint), recover with ErrorRecoveryTryToRecoverState(), restore settings.
         ///   </code>
         /// </remarks>
+        [FieldOffset(128)]
         public Bool8 ConfigErrorRecovery;
 
         /// <summary>
@@ -884,6 +931,7 @@ namespace Brutal.ImGuiApi
         ///     - Recovery after error/exception: record stack sizes with ErrorRecoveryStoreState(), disable assert, set log callback (to e.g. trigger high-level breakpoint), recover with ErrorRecoveryTryToRecoverState(), restore settings.
         ///   </code>
         /// </remarks>
+        [FieldOffset(129)]
         public Bool8 ConfigErrorRecoveryEnableAssert;
 
         /// <summary>
@@ -914,6 +962,7 @@ namespace Brutal.ImGuiApi
         ///     - Recovery after error/exception: record stack sizes with ErrorRecoveryStoreState(), disable assert, set log callback (to e.g. trigger high-level breakpoint), recover with ErrorRecoveryTryToRecoverState(), restore settings.
         ///   </code>
         /// </remarks>
+        [FieldOffset(130)]
         public Bool8 ConfigErrorRecoveryEnableDebugLog;
 
         /// <summary>
@@ -945,6 +994,7 @@ namespace Brutal.ImGuiApi
         ///     - Recovery after error/exception: record stack sizes with ErrorRecoveryStoreState(), disable assert, set log callback (to e.g. trigger high-level breakpoint), recover with ErrorRecoveryTryToRecoverState(), restore settings.
         ///   </code>
         /// </remarks>
+        [FieldOffset(131)]
         public Bool8 ConfigErrorRecoveryEnableTooltip;
 
         /// <summary>
@@ -965,6 +1015,7 @@ namespace Brutal.ImGuiApi
         ///       e.g. io.ConfigDebugIsDebuggerPresent = ::IsDebuggerPresent() on Win32, or refer to ImOsIsDebuggerPresent() imgui_test_engine/imgui_te_utils.cpp for a Unix compatible version).
         ///   </code>
         /// </remarks>
+        [FieldOffset(132)]
         public Bool8 ConfigDebugIsDebuggerPresent;
 
         /// <summary>
@@ -986,6 +1037,7 @@ namespace Brutal.ImGuiApi
         ///     - See FAQ https://github.com/ocornut/imgui/blob/master/docs/FAQ.md#q-about-the-id-stack-system
         ///   </code>
         /// </remarks>
+        [FieldOffset(133)]
         public Bool8 ConfigDebugHighlightIdConflicts;
 
         /// <summary>
@@ -1006,6 +1058,7 @@ namespace Brutal.ImGuiApi
         ///     - See FAQ https://github.com/ocornut/imgui/blob/master/docs/FAQ.md#q-about-the-id-stack-system
         ///   </code>
         /// </remarks>
+        [FieldOffset(134)]
         public Bool8 ConfigDebugHighlightIdConflictsShowItemPicker;
 
         /// <summary>
@@ -1027,6 +1080,7 @@ namespace Brutal.ImGuiApi
         ///     - We expect to update the API eventually. In the meanwhile we provide tools to facilitate checking user-code behavior.
         ///   </code>
         /// </remarks>
+        [FieldOffset(135)]
         public Bool8 ConfigDebugBeginReturnValueOnce;
 
         /// <summary>
@@ -1049,6 +1103,7 @@ namespace Brutal.ImGuiApi
         ///     - We expect to update the API eventually. In the meanwhile we provide tools to facilitate checking user-code behavior.
         ///   </code>
         /// </remarks>
+        [FieldOffset(136)]
         public Bool8 ConfigDebugBeginReturnValueLoop;
 
         /// <summary>
@@ -1069,6 +1124,7 @@ namespace Brutal.ImGuiApi
         ///     - Backends may have other side-effects on focus loss, so this will reduce side-effects but not necessary remove all of them.
         ///   </code>
         /// </remarks>
+        [FieldOffset(137)]
         public Bool8 ConfigDebugIgnoreFocusLoss;
 
         /// <summary>
@@ -1087,6 +1143,7 @@ namespace Brutal.ImGuiApi
         ///     Option to audit .ini data
         ///   </para>
         /// </remarks>
+        [FieldOffset(138)]
         public Bool8 ConfigDebugIniSettings;
 
         /// <summary>
@@ -1105,6 +1162,7 @@ namespace Brutal.ImGuiApi
         ///     Optional: Platform/Renderer backend name (informational only! will be displayed in About Window) + User data for backend/wrappers to store their own stuff.
         ///   </code>
         /// </remarks>
+        [FieldOffset(144)]
         public Ptr<byte> BackendPlatformName;
 
         /// <summary>
@@ -1123,6 +1181,7 @@ namespace Brutal.ImGuiApi
         ///     Optional: Platform/Renderer backend name (informational only! will be displayed in About Window) + User data for backend/wrappers to store their own stuff.
         ///   </code>
         /// </remarks>
+        [FieldOffset(152)]
         public Ptr<byte> BackendRendererName;
 
         /// <summary>
@@ -1141,6 +1200,7 @@ namespace Brutal.ImGuiApi
         ///     Optional: Platform/Renderer backend name (informational only! will be displayed in About Window) + User data for backend/wrappers to store their own stuff.
         ///   </code>
         /// </remarks>
+        [FieldOffset(160)]
         public nint BackendPlatformUserData;
 
         /// <summary>
@@ -1159,6 +1219,7 @@ namespace Brutal.ImGuiApi
         ///     Optional: Platform/Renderer backend name (informational only! will be displayed in About Window) + User data for backend/wrappers to store their own stuff.
         ///   </code>
         /// </remarks>
+        [FieldOffset(168)]
         public nint BackendRendererUserData;
 
         /// <summary>
@@ -1177,6 +1238,7 @@ namespace Brutal.ImGuiApi
         ///     Optional: Platform/Renderer backend name (informational only! will be displayed in About Window) + User data for backend/wrappers to store their own stuff.
         ///   </code>
         /// </remarks>
+        [FieldOffset(176)]
         public nint BackendLanguageUserData;
 
         /// <summary>
@@ -1191,6 +1253,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>bool WantCaptureMouse</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(184)]
         public Bool8 WantCaptureMouse;
 
         /// <summary>
@@ -1205,6 +1268,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>bool WantCaptureKeyboard</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(185)]
         public Bool8 WantCaptureKeyboard;
 
         /// <summary>
@@ -1218,6 +1282,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>bool WantTextInput</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(186)]
         public Bool8 WantTextInput;
 
         /// <summary>
@@ -1231,6 +1296,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>bool WantSetMousePos</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(187)]
         public Bool8 WantSetMousePos;
 
         /// <summary>
@@ -1245,6 +1311,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>bool WantSaveIniSettings</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(188)]
         public Bool8 WantSaveIniSettings;
 
         /// <summary>
@@ -1258,6 +1325,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>bool NavActive</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(189)]
         public Bool8 NavActive;
 
         /// <summary>
@@ -1270,6 +1338,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>bool NavVisible</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(190)]
         public Bool8 NavVisible;
 
         /// <summary>
@@ -1284,6 +1353,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>float Framerate</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(192)]
         public float Framerate;
 
         /// <summary>
@@ -1296,6 +1366,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>int MetricsRenderVertices</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(196)]
         public int MetricsRenderVertices;
 
         /// <summary>
@@ -1308,6 +1379,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>int MetricsRenderIndices</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(200)]
         public int MetricsRenderIndices;
 
         /// <summary>
@@ -1320,6 +1392,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>int MetricsRenderWindows</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(204)]
         public int MetricsRenderWindows;
 
         /// <summary>
@@ -1332,6 +1405,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>int MetricsActiveWindows</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(208)]
         public int MetricsActiveWindows;
 
         /// <summary>
@@ -1345,6 +1419,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>ImVec2 MouseDelta</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(212)]
         public float2 MouseDelta;
 
         /// <summary>
@@ -1357,6 +1432,7 @@ namespace Brutal.ImGuiApi
         ///     <br/><c>ImGuiContext* Ctx</c>
         ///   </para>
         /// </summary>
+        [FieldOffset(224)]
         public ImGuiContextPtr Ctx;
 
         /// <summary>
@@ -1377,6 +1453,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(232)]
         public float2 MousePos;
 
         /// <summary>
@@ -1398,6 +1475,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(240)]
         public Bool8_5 MouseDown;
 
         /// <summary>
@@ -1418,6 +1496,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(248)]
         public float MouseWheel;
 
         /// <summary>
@@ -1438,6 +1517,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(252)]
         public float MouseWheelH;
 
         /// <summary>
@@ -1457,6 +1537,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(256)]
         public ImGuiMouseSource MouseSource;
 
         /// <summary>
@@ -1480,6 +1561,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(260)]
         public ImGuiID MouseHoveredViewport;
 
         /// <summary>
@@ -1499,6 +1581,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(264)]
         public Bool8 KeyCtrl;
 
         /// <summary>
@@ -1518,6 +1601,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(265)]
         public Bool8 KeyShift;
 
         /// <summary>
@@ -1537,6 +1621,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(266)]
         public Bool8 KeyAlt;
 
         /// <summary>
@@ -1556,6 +1641,7 @@ namespace Brutal.ImGuiApi
         ///     (reading from those variables is fair game, as they are extremely unlikely to be moving anywhere)
         ///   </code>
         /// </remarks>
+        [FieldOffset(267)]
         public Bool8 KeySuper;
 
         /// <summary>
@@ -1574,6 +1660,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(268)]
         public ImGuiKeyChord KeyMods;
 
         /// <summary>
@@ -1592,6 +1679,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(272)]
         public ImGuiKeyData_155 KeysData;
 
         /// <summary>
@@ -1610,6 +1698,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2752)]
         public Bool8 WantCaptureMouseUnlessPopupClose;
 
         /// <summary>
@@ -1628,6 +1717,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2756)]
         public float2 MousePosPrev;
 
         /// <summary>
@@ -1645,11 +1735,13 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2764)]
         public float2_5 MouseClickedPos;
 
         /// <summary>
         ///   Time of last click (used to figure out double-click)
         /// </summary>
+        [FieldOffset(2808)]
         public fixed double MouseClickedTime[5];
 
         /// <summary>
@@ -1667,6 +1759,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2848)]
         public Bool8_5 MouseClicked;
 
         /// <summary>
@@ -1684,6 +1777,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2853)]
         public Bool8_5 MouseDoubleClicked;
 
         /// <summary>
@@ -1702,6 +1796,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2858)]
         public ushort_5 MouseClickedCount;
 
         /// <summary>
@@ -1719,6 +1814,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2868)]
         public ushort_5 MouseClickedLastCount;
 
         /// <summary>
@@ -1736,12 +1832,14 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2878)]
         public Bool8_5 MouseReleased;
 
         /// <summary>
         ///   Time of last released (rarely used! but useful to handle delayed single-click when trying to disambiguate
         ///   them from double-click).
         /// </summary>
+        [FieldOffset(2888)]
         public fixed double MouseReleasedTime[5];
 
         /// <summary>
@@ -1760,6 +1858,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2928)]
         public Bool8_5 MouseDownOwned;
 
         /// <summary>
@@ -1777,6 +1876,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2933)]
         public Bool8_5 MouseDownOwnedUnlessPopupClose;
 
         /// <summary>
@@ -1795,6 +1895,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2938)]
         public Bool8 MouseWheelRequestAxisSwap;
 
         /// <summary>
@@ -1812,16 +1913,19 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2939)]
         public Bool8 MouseCtrlLeftAsRightClick;
 
         /// <summary>
         ///   Duration the mouse button has been down (0.0f == just clicked)
         /// </summary>
+        [FieldOffset(2940)]
         public fixed float MouseDownDuration[5];
 
         /// <summary>
         ///   Previous time the mouse button has been down
         /// </summary>
+        [FieldOffset(2960)]
         public fixed float MouseDownDurationPrev[5];
 
         /// <summary>
@@ -1839,12 +1943,14 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(2980)]
         public float2_5 MouseDragMaxDistanceAbs;
 
         /// <summary>
         ///   Squared maximum distance of how much mouse has traveled from the clicking point (used for moving
         ///   thresholds)
         /// </summary>
+        [FieldOffset(3020)]
         public fixed float MouseDragMaxDistanceSqr[5];
 
         /// <summary>
@@ -1863,6 +1969,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(3040)]
         public float PenPressure;
 
         /// <summary>
@@ -1880,6 +1987,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(3044)]
         public Bool8 AppFocusLost;
 
         /// <summary>
@@ -1897,6 +2005,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(3045)]
         public Bool8 AppAcceptingEvents;
 
         /// <summary>
@@ -1914,6 +2023,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(3046)]
         public ushort InputQueueSurrogate;
 
         /// <summary>
@@ -1931,6 +2041,7 @@ namespace Brutal.ImGuiApi
         ///     Other state maintained from data above + IO function calls
         ///   </para>
         /// </remarks>
+        [FieldOffset(3048)]
         public ImVector<uint> InputQueueCharacters;
     }
 

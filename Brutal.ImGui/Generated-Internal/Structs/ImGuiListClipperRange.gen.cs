@@ -18,7 +18,7 @@ namespace Brutal.ImGuiApi.Internal
     ///     Note that Max is exclusive, so perhaps should be using a Begin/End convention.
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Explicit, Size = 12)]
     public partial struct ImGuiListClipperRange
     {
         /// <summary>
@@ -33,6 +33,7 @@ namespace Brutal.ImGuiApi.Internal
         ///     Note that Max is exclusive, so perhaps should be using a Begin/End convention.
         ///   </para>
         /// </remarks>
+        [FieldOffset(0)]
         public int Min;
 
         /// <summary>
@@ -47,6 +48,7 @@ namespace Brutal.ImGuiApi.Internal
         ///     Note that Max is exclusive, so perhaps should be using a Begin/End convention.
         ///   </para>
         /// </remarks>
+        [FieldOffset(4)]
         public int Max;
 
         /// <summary>
@@ -64,6 +66,7 @@ namespace Brutal.ImGuiApi.Internal
         ///     Note that Max is exclusive, so perhaps should be using a Begin/End convention.
         ///   </para>
         /// </remarks>
+        [FieldOffset(8)]
         public Bool8 PosToIndexConvert;
 
         /// <summary>
@@ -81,6 +84,7 @@ namespace Brutal.ImGuiApi.Internal
         ///     Note that Max is exclusive, so perhaps should be using a Begin/End convention.
         ///   </para>
         /// </remarks>
+        [FieldOffset(9)]
         public sbyte PosToIndexOffsetMin;
 
         /// <summary>
@@ -98,6 +102,7 @@ namespace Brutal.ImGuiApi.Internal
         ///     Note that Max is exclusive, so perhaps should be using a Begin/End convention.
         ///   </para>
         /// </remarks>
+        [FieldOffset(10)]
         public sbyte PosToIndexOffsetMax;
     }
 

@@ -11,9 +11,7 @@ Web builds require the .NET 11 wasm workload. Target `net11.0-browser` with the 
 <PackageReference Include="LiteboxNZ.Brutal.OpenAL" Version="2026.12.9" />
 ```
 
-Official Core, Numerics, ImGui.Backends, ImGui.FreeType, and ImGui.Native stay on the Ahwoo packages.
-
-`LiteboxNZ.Brutal.ImGui` is the managed Dear ImGui assembly (`Brutal.ImGui.dll`). Referencing it removes `Ahwoo.BRUTAL.ImGui` and `Ahwoo.Brutal.ImGui` from the compile and copy-local set, because `Ahwoo.BRUTAL.ImGui.Backends` still pulls that assembly in. Backends, FreeType, and `Ahwoo.BRUTAL.ImGui.Native` stay.
+Official Core, Numerics, ImGui, and ImGui.Backends stay on the Ahwoo packages.
 
 `Ahwoo.BRUTAL.Glfw` 2026.12.9 is the browser-capable GLFW build, published on the same package id as the desktop package. It keeps the `Brutal.Glfw` assembly name. Reference this version instead of 2026.10.5 so the browser static constructor is the one that runs. Drop back to the desktop build after Ahwoo ships those guards.
 

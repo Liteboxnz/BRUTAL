@@ -14,7 +14,7 @@
     <Version>2026.12.9</Version>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.ImGui</PackageId>
-    <Description>Unofficial Dear ImGui bindings for BRUTAL. Draw structs and ImGuiIO use sequential layout so pointer fields follow the running process, and ImTextureID is ImU64 so ImTextureRef stays 16 bytes on both ABIs. Referencing this package removes Ahwoo.BRUTAL.ImGui (both compile to Brutal.ImGui.dll) and leaves Backends, FreeType, and ImGui.Native in place. Ahwoo does not ship or support this package.</Description>
+    <Description>Unofficial Dear ImGui bindings for BRUTAL. Draw structs use sequential layout so pointer fields follow the running process, and ImTextureID is ImU64 so ImTextureRef stays 16 bytes on both ABIs. Ahwoo does not ship or support this package.</Description>
     <PackageReadmeFile>PackageReadme.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <RepositoryUrl>https://github.com/Liteboxnz/BRUTAL</RepositoryUrl>
@@ -32,7 +32,6 @@
     <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="buildTransitive\LiteboxNZ.Brutal.ImGui.targets" Pack="true" PackagePath="buildTransitive\" />
     <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
     <None Include="LICENSES\BRUTAL-IMGUI-THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
