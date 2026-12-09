@@ -5,15 +5,15 @@ Unofficial packages for WebGPU and browser-wasm on top of [BRUTAL](https://githu
 Web builds require the .NET 11 wasm workload. Target `net11.0-browser` with the `browser-wasm` runtime identifier. The .NET 11 workload ships Emscripten 6 and the `emdawnwebgpu` port, which matches these bindings. The .NET 10 wasm workload's `-sUSE_WEBGPU` port is the previous header. Desktop WebGPU can stay on .NET 10.
 
 ```xml
-<PackageReference Include="LiteboxNZ.Brutal.Glfw" Version="0.1.0-preview.1" />
-<PackageReference Include="LiteboxNZ.Brutal.WebGPU" Version="0.1.0-preview.2" />
-<PackageReference Include="LiteboxNZ.Brutal.ImGui.WebGpu" Version="0.1.0-preview.3" />
-<PackageReference Include="LiteboxNZ.Brutal.OpenAL" Version="0.1.0-preview.1" />
+<PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.12.9" />
+<PackageReference Include="LiteboxNZ.Brutal.WebGPU" Version="2026.12.9" />
+<PackageReference Include="LiteboxNZ.Brutal.ImGui.WebGpu" Version="2026.12.9" />
+<PackageReference Include="LiteboxNZ.Brutal.OpenAL" Version="2026.12.9" />
 ```
 
 Official Core, Numerics, ImGui, and ImGui.Backends stay on the Ahwoo packages.
 
-`LiteboxNZ.Brutal.Glfw` is the browser-capable GLFW build. It keeps the `Brutal.Glfw` assembly name and removes `Ahwoo.BRUTAL.Glfw` / `Ahwoo.Brutal.Glfw` from the compile and copy-local set, so the browser static constructor is the one that runs. Drop this package after Ahwoo ships those guards.
+`Ahwoo.BRUTAL.Glfw` 2026.12.9 is the browser-capable GLFW build, published on the same package id as the desktop package. It keeps the `Brutal.Glfw` assembly name. Reference this version instead of 2026.10.5 so the browser static constructor is the one that runs. Drop back to the desktop build after Ahwoo ships those guards.
 
 `LiteboxNZ.Brutal.WebGPU` is the WebGPU binding generated from `webgpu.h`.
 

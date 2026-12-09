@@ -8,7 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>Brutal.ImGuiApi.Backends</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Version>0.1.0-preview.3</Version>
+    <Version>2026.12.9</Version>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.ImGui.WebGpu</PackageId>
     <Description>Unofficial Dear ImGui WebGPU renderer for BRUTAL. Loaded beside Ahwoo.Brutal.ImGui.Backends. Browser builds link Dear ImGui's native library (imgui.a) so DllImport("imgui") resolves. Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
@@ -22,7 +22,12 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Brutal.WebGPU\Brutal.WebGPU.csproj" />
-    <PackageReference Include="Ahwoo.Brutal.ImGui" Version="2026.10.3" />
+    <ProjectReference Include="..\Brutal.ImGui\Brutal.ImGui.csproj" />
+    <!-- The backends package still depends on Ahwoo.Brutal.ImGui. Drop that assembly
+         so the local project, with sequential draw structs, is the one that loads. -->
+    <PackageReference Include="Ahwoo.Brutal.ImGui" Version="2026.10.3">
+      <ExcludeAssets>all</ExcludeAssets>
+    </PackageReference>
     <PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="2026.10.3" />
     <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.5">
       <ExcludeAssets>all</ExcludeAssets>

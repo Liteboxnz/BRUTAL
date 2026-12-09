@@ -21,7 +21,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImDrawList, ImFontAtlas layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Explicit, Size = 88)]
+    [StructLayout(LayoutKind.Sequential)]
     public partial struct ImTextureData
     {
         /// <summary>
@@ -46,7 +46,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(0)]
         public int UniqueID;
 
         /// <summary>
@@ -70,7 +69,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(4)]
         public ImTextureStatus Status;
 
         /// <summary>
@@ -94,7 +92,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(8)]
         public nint BackendUserData;
 
         /// <summary>
@@ -119,7 +116,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(16)]
         public ImTextureID TexID;
 
         /// <summary>
@@ -143,7 +139,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(24)]
         public ImTextureFormat Format;
 
         /// <summary>
@@ -167,7 +162,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(28)]
         public int Width;
 
         /// <summary>
@@ -191,7 +185,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(32)]
         public int Height;
 
         /// <summary>
@@ -215,7 +208,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(36)]
         public int BytesPerPixel;
 
         /// <summary>
@@ -239,7 +231,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(40)]
         public Ptr<byte> Pixels;
 
         /// <summary>
@@ -263,7 +254,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(48)]
         public ImTextureRect UsedRect;
 
         /// <summary>
@@ -287,7 +277,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(56)]
         public ImTextureRect UpdateRect;
 
         /// <summary>
@@ -311,7 +300,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(64)]
         public ImVector<ImTextureRect> Updates;
 
         /// <summary>
@@ -336,7 +324,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(80)]
         public int UnusedFrames;
 
         /// <summary>
@@ -360,7 +347,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(84)]
         public ushort RefCount;
 
         /// <summary>
@@ -384,7 +370,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(86)]
         public Bool8 UseColors;
 
         /// <summary>
@@ -409,7 +394,6 @@ namespace Brutal.ImGuiApi
         ///     In columns below: who reads/writes each fields? 'r'=read, 'w'=write, 'core'=main library, 'backend'=renderer backend
         ///   </code>
         /// </remarks>
-        [FieldOffset(87)]
         public Bool8 WantDestroyNextFrame;
     }
 

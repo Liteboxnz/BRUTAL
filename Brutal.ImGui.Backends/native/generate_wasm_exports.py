@@ -51,9 +51,6 @@ def abi_type(cpp_type: str) -> str:
         return "uint8_t"
     if bare == "va_list":
         return "void*"
-    # browser-wasm nint is 32 bits. Keep ImU64 inside Dear ImGui and narrow only here.
-    if bare == "ImTextureID":
-        return "intptr_t"
     return cpp
 
 
@@ -205,8 +202,6 @@ def convert_arg(cs_type: str, cpp_type: str, name: str) -> str:
         return f"({name} != 0)"
     if bare == "va_list":
         return f"(va_list){name}"
-    if bare == "ImTextureID":
-        return f"(ImTextureID)(uintptr_t){name}"
     if bare.endswith("*") and cs_type.strip() in ("byte*", "sbyte*", "nint", "void*"):
         return f"({cpp}){name}"
     if "Callback" in bare or bare.endswith("_Fn") or "func" in bare.lower() or bare.endswith("Fn"):
@@ -225,8 +220,6 @@ def convert_return(cpp_ret: str, expr: str) -> str:
         return f"return &({expr});"
     if bare == "bool":
         return f"return ({expr}) ? 1 : 0;"
-    if bare == "ImTextureID":
-        return f"return (intptr_t)({expr});"
     return f"return {expr};"
 
 
@@ -293,6 +286,8 @@ def emit(methods: list[dict]) -> str:
         "",
         "static_assert(sizeof(ImVec2) == 8, \"ImVec2 must match Brutal.Numerics.float2\");",
         "static_assert(sizeof(ImVec4) == 16, \"ImVec4 must match Brutal.Numerics.float4\");",
+        "static_assert(sizeof(ImTextureID) == 8, \"ImTextureID is ImU64\");",
+        "static_assert(sizeof(ImTextureRef) == 16, \"ImTextureRef is 16 bytes on both ABIs\");",
         "",
         'extern "C" {',
         "",

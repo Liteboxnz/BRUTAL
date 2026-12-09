@@ -33,7 +33,7 @@ namespace Brutal.ImGuiApi
     ///     We intentionally do not provide an implicit ImTextureRef -&gt; ImTextureID cast operator because it is technically lossy to convert ImTextureRef to ImTextureID before rendering.
     ///   </code>
     /// </remarks>
-    [StructLayout(LayoutKind.Explicit, Size = 16)]
+    [StructLayout(LayoutKind.Sequential)]
     public partial struct ImTextureRef
     {
         /// <summary>
@@ -52,7 +52,6 @@ namespace Brutal.ImGuiApi
         ///     Members (either are set, never both!)
         ///   </para>
         /// </remarks>
-        [FieldOffset(0)]
         public ImTextureDataPtr _TexData;
 
         /// <summary>
@@ -71,7 +70,6 @@ namespace Brutal.ImGuiApi
         ///     Members (either are set, never both!)
         ///   </para>
         /// </remarks>
-        [FieldOffset(8)]
         public ImTextureID _TexID;
     }
 

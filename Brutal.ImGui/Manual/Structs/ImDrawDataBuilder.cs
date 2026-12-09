@@ -11,21 +11,19 @@ public struct ImDrawDataBuilderLayers
 /// <source href="https://github.com/ocornut/imgui/blob/v1.92.2-docking/imgui_internal.h#L142"><a href="https://github.com/ocornut/imgui/blob/v1.92.2-docking/imgui_internal.h#L142">imgui_internal.h:142</a></source>
 /// <br/>
 /// <declaration><c>struct ImDrawDataBuilder</c></declaration>
-[StructLayout(LayoutKind.Explicit, Size = 32)]
+[StructLayout(LayoutKind.Sequential)]
 public partial struct ImDrawDataBuilder()
 {
     /// <summary>Pointers to global layers for: regular, tooltip. LayersP[0] is owned by DrawData.</summary>
     /// <source href="https://github.com/ocornut/imgui/blob/v1.92.2-docking/imgui_internal.h#L877"><a href="https://github.com/ocornut/imgui/blob/v1.92.2-docking/imgui_internal.h#L877">imgui_internal.h:877</a></source>
     /// <br/>
     /// <declaration><c>ImVector&lt;ImDrawList*&gt;*  Layers[2]</c></declaration>
-    [FieldOffset(0)]
     public ImDrawDataBuilderLayers Layers;
 
     /// <summary/>
     /// <source href="https://github.com/ocornut/imgui/blob/v1.92.2-docking/imgui_internal.h#L878"><a href="https://github.com/ocornut/imgui/blob/v1.92.2-docking/imgui_internal.h#L878">imgui_internal.h:878</a></source>
     /// <br/>
     /// <declaration><c>ImVector&lt;ImDrawList*&gt;   LayerData1</c></declaration>
-    [FieldOffset(16)]
     public ImVector<ImDrawListPtr> LayerData1;
 }
 

@@ -1,0 +1,34 @@
+<Project>
+  <!--
+    Packs every library project into artifacts/.
+    Samples are not packages.
+
+    dotnet pack Brutal.proj -c Release
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <IsPackable>false</IsPackable>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts\</PackageOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="**\*.csproj" Exclude="samples\**\*.csproj" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <!-- Defined after the SDK import so this Pack replaces the skipped package target. -->
+  <Target Name="Pack">
+    <MSBuild
+      Projects="@(ProjectReference)"
+      Targets="Pack"
+      Properties="Configuration=$(Configuration);PackageOutputPath=$(PackageOutputPath)"
+      BuildInParallel="true" />
+  </Target>
+</Project>

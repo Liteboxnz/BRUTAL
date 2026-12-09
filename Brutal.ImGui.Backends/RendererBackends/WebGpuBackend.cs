@@ -86,7 +86,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
     readonly Queue _queue;
     readonly WGPUTextureFormat _format;
     readonly Frame[] _frames;
-    readonly Dictionary<nint, BindGroup> _imageBindGroups = new();
+    readonly Dictionary<ulong, BindGroup> _imageBindGroups = new();
     readonly List<Texture> _textures = new();
     readonly List<TextureView> _textureViews = new();
 
@@ -477,6 +477,9 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         WebGpu.PInvoke.wgpuRenderPassEncoderSetBlendConstant(pass.Handle, &blend);
     }
 
+    // ImTextureID is ImU64. Keep the pointer bits and zero-extend a 32-bit handle.
+    static ulong TextureKey(nint handle) => (ulong)(nuint)handle;
+
     void UpdateTexture(ImTextureDataPtr tex)
     {
         if (tex.Status == ImTextureStatus.WantCreate)
@@ -517,7 +520,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
             );
             _textures.Add(texture);
             _textureViews.Add(view);
-            _imageBindGroups[view.Handle.Handle] = group;
+            _imageBindGroups[TextureKey(view.Handle.Handle)] = group;
             tex.SetTexID(new ImTextureID(view.Handle.Handle));
         }
 
@@ -525,7 +528,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         {
             var viewHandle = tex.GetTexID().Value;
             Texture? texture = null;
-            var index = _textureViews.FindIndex(view => view.Handle.Handle == viewHandle);
+            var index = _textureViews.FindIndex(view => TextureKey(view.Handle.Handle) == viewHandle);
             if (index >= 0)
                 texture = _textures[index];
             if (texture is not null)
@@ -538,7 +541,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
             var viewHandle = tex.GetTexID().Value;
             if (_imageBindGroups.Remove(viewHandle, out var group))
                 group.Dispose();
-            var index = _textureViews.FindIndex(view => view.Handle.Handle == viewHandle);
+            var index = _textureViews.FindIndex(view => TextureKey(view.Handle.Handle) == viewHandle);
             if (index >= 0)
             {
                 _textureViews[index].Dispose();

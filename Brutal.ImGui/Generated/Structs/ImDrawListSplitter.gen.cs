@@ -21,7 +21,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImDrawList, ImFontAtlas layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Explicit, Size = 24)]
+    [StructLayout(LayoutKind.Sequential)]
     public partial struct ImDrawListSplitter
     {
         /// <summary>
@@ -40,7 +40,6 @@ namespace Brutal.ImGuiApi
         ///     This is used by the Columns/Tables API, so items of each column can be batched together in a same draw call.
         ///   </code>
         /// </remarks>
-        [FieldOffset(0)]
         public int _Current;
 
         /// <summary>
@@ -59,7 +58,6 @@ namespace Brutal.ImGuiApi
         ///     This is used by the Columns/Tables API, so items of each column can be batched together in a same draw call.
         ///   </code>
         /// </remarks>
-        [FieldOffset(4)]
         public int _Count;
 
         /// <summary>
@@ -78,7 +76,6 @@ namespace Brutal.ImGuiApi
         ///     This is used by the Columns/Tables API, so items of each column can be batched together in a same draw call.
         ///   </code>
         /// </remarks>
-        [FieldOffset(8)]
         public ImVector<ImDrawChannel> _Channels;
     }
 

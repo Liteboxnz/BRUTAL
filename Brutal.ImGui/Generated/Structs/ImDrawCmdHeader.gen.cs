@@ -18,7 +18,7 @@ namespace Brutal.ImGuiApi
     ///     [Internal] For use by ImDrawList
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Explicit, Size = 40)]
+    [StructLayout(LayoutKind.Sequential)]
     public partial struct ImDrawCmdHeader
     {
         /// <summary>
@@ -33,7 +33,6 @@ namespace Brutal.ImGuiApi
         ///     [Internal] For use by ImDrawList
         ///   </para>
         /// </remarks>
-        [FieldOffset(0)]
         public float4 ClipRect;
 
         /// <summary>
@@ -48,7 +47,6 @@ namespace Brutal.ImGuiApi
         ///     [Internal] For use by ImDrawList
         ///   </para>
         /// </remarks>
-        [FieldOffset(16)]
         public ImTextureRef TexRef;
 
         /// <summary>
@@ -63,7 +61,6 @@ namespace Brutal.ImGuiApi
         ///     [Internal] For use by ImDrawList
         ///   </para>
         /// </remarks>
-        [FieldOffset(32)]
         public uint VtxOffset;
     }
 

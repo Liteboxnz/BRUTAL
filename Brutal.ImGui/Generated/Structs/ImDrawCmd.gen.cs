@@ -22,7 +22,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImDrawList, ImFontAtlas layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Explicit, Size = 72)]
+    [StructLayout(LayoutKind.Sequential)]
     public partial struct ImDrawCmd
     {
         /// <summary>
@@ -45,7 +45,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(0)]
         public float4 ClipRect;
 
         /// <summary>
@@ -68,7 +67,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(16)]
         public ImTextureRef TexRef;
 
         /// <summary>
@@ -91,7 +89,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(32)]
         public uint VtxOffset;
 
         /// <summary>
@@ -113,7 +110,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(36)]
         public uint IdxOffset;
 
         /// <summary>
@@ -136,7 +132,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(40)]
         public uint ElemCount;
 
         /// <summary>
@@ -159,7 +154,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(48)]
         public nint UserCallback;
 
         /// <summary>
@@ -183,7 +177,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(56)]
         public nint UserCallbackData;
 
         /// <summary>
@@ -205,7 +198,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(64)]
         public int UserCallbackDataSize;
 
         /// <summary>
@@ -227,7 +219,6 @@ namespace Brutal.ImGuiApi
         ///     - The ClipRect/TexRef/VtxOffset fields must be contiguous as we memcmp() them together (this is asserted for).
         ///   </code>
         /// </remarks>
-        [FieldOffset(68)]
         public int UserCallbackDataOffset;
     }
 

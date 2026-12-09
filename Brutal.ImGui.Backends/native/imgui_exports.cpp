@@ -6,6 +6,8 @@
 
 static_assert(sizeof(ImVec2) == 8, "ImVec2 must match Brutal.Numerics.float2");
 static_assert(sizeof(ImVec4) == 16, "ImVec4 must match Brutal.Numerics.float4");
+static_assert(sizeof(ImTextureID) == 8, "ImTextureID is ImU64");
+static_assert(sizeof(ImTextureRef) == 16, "ImTextureRef is 16 bytes on both ABIs");
 
 extern "C" {
 
@@ -3606,9 +3608,9 @@ void ImageWithBg(ImTextureRef tex_ref, const ImVec2* image_size, const ImVec2* u
     ImGui::ImageWithBg(tex_ref, *image_size, *uv0, *uv1, *bg_col, *tint_col);
 }
 
-intptr_t ImDrawCmd_GetTexID(ImDrawCmd* target)
+ImTextureID ImDrawCmd_GetTexID(ImDrawCmd* target)
 {
-    return (intptr_t)(target->GetTexID());
+    return target->GetTexID();
 }
 
 void ImDrawData_Clear(ImDrawData* target)
@@ -4546,14 +4548,14 @@ ImTextureRef ImTextureData_GetTexRef(ImTextureData* target)
     return target->GetTexRef();
 }
 
-intptr_t ImTextureData_GetTexID(ImTextureData* target)
+ImTextureID ImTextureData_GetTexID(ImTextureData* target)
 {
-    return (intptr_t)(target->GetTexID());
+    return target->GetTexID();
 }
 
-void ImTextureData_SetTexID(ImTextureData* target, intptr_t tex_id)
+void ImTextureData_SetTexID(ImTextureData* target, ImTextureID tex_id)
 {
-    target->SetTexID((ImTextureID)(uintptr_t)tex_id);
+    target->SetTexID(tex_id);
 }
 
 void ImTextureData_SetStatus(ImTextureData* target, ImTextureStatus status)
@@ -4561,9 +4563,9 @@ void ImTextureData_SetStatus(ImTextureData* target, ImTextureStatus status)
     target->SetStatus(status);
 }
 
-intptr_t ImTextureRef_GetTexID(ImTextureRef* target)
+ImTextureID ImTextureRef_GetTexID(ImTextureRef* target)
 {
-    return (intptr_t)(target->GetTexID());
+    return target->GetTexID();
 }
 
 void Indent(float indent_w)
