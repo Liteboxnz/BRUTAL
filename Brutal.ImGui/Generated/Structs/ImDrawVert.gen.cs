@@ -22,7 +22,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImDrawList, ImFontAtlas layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Explicit, Size = 20)]
     public partial struct ImDrawVert
     {
         /// <summary>
@@ -37,6 +37,7 @@ namespace Brutal.ImGuiApi
         ///     Vertex layout
         ///   </para>
         /// </remarks>
+        [FieldOffset(0)]
         public float2 pos;
 
         /// <summary>
@@ -51,6 +52,7 @@ namespace Brutal.ImGuiApi
         ///     Vertex layout
         ///   </para>
         /// </remarks>
+        [FieldOffset(8)]
         public float2 uv;
 
         /// <summary>
@@ -65,6 +67,7 @@ namespace Brutal.ImGuiApi
         ///     Vertex layout
         ///   </para>
         /// </remarks>
+        [FieldOffset(16)]
         public uint col;
     }
 

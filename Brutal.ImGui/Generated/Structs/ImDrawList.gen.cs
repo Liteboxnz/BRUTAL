@@ -22,7 +22,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImDrawList, ImFontAtlas layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Explicit, Size = 224)]
     public partial struct ImDrawList
     {
         /// <summary>
@@ -40,6 +40,7 @@ namespace Brutal.ImGuiApi
         ///     This is what you have to render
         ///   </para>
         /// </remarks>
+        [FieldOffset(0)]
         public ImVector<ImDrawCmd> CmdBuffer;
 
         /// <summary>
@@ -57,6 +58,7 @@ namespace Brutal.ImGuiApi
         ///     This is what you have to render
         ///   </para>
         /// </remarks>
+        [FieldOffset(16)]
         public ImVector<ushort> IdxBuffer;
 
         /// <summary>
@@ -74,6 +76,7 @@ namespace Brutal.ImGuiApi
         ///     This is what you have to render
         ///   </para>
         /// </remarks>
+        [FieldOffset(32)]
         public ImVector<ImDrawVert> VtxBuffer;
 
         /// <summary>
@@ -91,6 +94,7 @@ namespace Brutal.ImGuiApi
         ///     This is what you have to render
         ///   </para>
         /// </remarks>
+        [FieldOffset(48)]
         public ImDrawListFlags Flags;
 
         /// <summary>
@@ -109,6 +113,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(52)]
         public uint _VtxCurrentIdx;
 
         /// <summary>
@@ -127,6 +132,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(56)]
         public ImDrawListSharedDataPtr _Data;
 
         /// <summary>
@@ -145,6 +151,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(64)]
         public ImDrawVertPtr _VtxWritePtr;
 
         /// <summary>
@@ -163,6 +170,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(72)]
         public Ptr<ushort> _IdxWritePtr;
 
         /// <summary>
@@ -180,6 +188,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(80)]
         public ImVector<float2> _Path;
 
         /// <summary>
@@ -197,6 +206,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(96)]
         public ImDrawCmdHeader _CmdHeader;
 
         /// <summary>
@@ -214,6 +224,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(136)]
         public ImDrawListSplitter _Splitter;
 
         /// <summary>
@@ -231,6 +242,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(160)]
         public ImVector<float4> _ClipRectStack;
 
         /// <summary>
@@ -248,6 +260,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(176)]
         public ImVector<ImTextureRef> _TextureStack;
 
         /// <summary>
@@ -265,6 +278,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(192)]
         public ImVector<byte> _CallbacksDataBuf;
 
         /// <summary>
@@ -283,6 +297,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(208)]
         public float _FringeScale;
 
         /// <summary>
@@ -300,6 +315,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal, used while building lists]
         ///   </para>
         /// </remarks>
+        [FieldOffset(216)]
         public Ptr<byte> _OwnerName;
     }
 

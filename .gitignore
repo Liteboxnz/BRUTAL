@@ -1,7 +1,5 @@
 /Brutal.Core/bin
 /Brutal.Core/obj
-/Brutal.ImGui/bin
-/Brutal.ImGui/obj
 /Brutal.ImGui.Backends/bin
 /Brutal.ImGui.Backends/obj
 /Brutal.WebGPU/bin
@@ -13,11 +11,9 @@
 /Brutal.WebGPU/.vs
 /samples/WebGpuBrowser/.vs
 /artifacts
-/obj
 *.csproj.user
 /Brutal.ImGui.Backends/native/obj
 /Brutal.ImGui.Backends/native/__pycache__
 /.vs
 /Brutal.OpenAl/obj
 /Brutal.ImGui.Backends/.vs
-/Brutal.OpenAl/bin

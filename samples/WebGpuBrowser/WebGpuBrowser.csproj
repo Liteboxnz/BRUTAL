@@ -29,9 +29,6 @@
     <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.5">
       <ExcludeAssets>all</ExcludeAssets>
     </PackageReference>
-    <PackageReference Include="Ahwoo.Brutal.ImGui" Version="2026.10.3">
-      <ExcludeAssets>all</ExcludeAssets>
-    </PackageReference>
   </ItemGroup>
   <!-- The WebGpu package's targets are not imported through a ProjectReference.
        The packed buildTransitive file is what NuGet consumers get. -->

@@ -22,7 +22,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImDrawList, ImFontAtlas layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Explicit, Size = 32)]
     public partial struct ImDrawChannel
     {
         /// <summary>
@@ -37,6 +37,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal] For use by ImDrawListSplitter
         ///   </para>
         /// </remarks>
+        [FieldOffset(0)]
         public ImVector<ImDrawCmd> _CmdBuffer;
 
         /// <summary>
@@ -51,6 +52,7 @@ namespace Brutal.ImGuiApi
         ///     [Internal] For use by ImDrawListSplitter
         ///   </para>
         /// </remarks>
+        [FieldOffset(16)]
         public ImVector<ushort> _IdxBuffer;
     }
 

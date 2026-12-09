@@ -21,7 +21,7 @@ namespace Brutal.ImGuiApi
     ///     Forward declarations: ImDrawList, ImFontAtlas layer
     ///   </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Explicit, Size = 72)]
     public partial struct ImDrawData
     {
         /// <summary>
@@ -41,6 +41,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(0)]
         public Bool8 Valid;
 
         /// <summary>
@@ -60,6 +61,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(4)]
         public int CmdListsCount;
 
         /// <summary>
@@ -79,6 +81,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(8)]
         public int TotalIdxCount;
 
         /// <summary>
@@ -98,6 +101,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(12)]
         public int TotalVtxCount;
 
         /// <summary>
@@ -117,6 +121,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(16)]
         public ImVector<ImDrawListPtr> CmdLists;
 
         /// <summary>
@@ -137,6 +142,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(32)]
         public float2 DisplayPos;
 
         /// <summary>
@@ -157,6 +163,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(40)]
         public float2 DisplaySize;
 
         /// <summary>
@@ -178,6 +185,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(48)]
         public float2 FramebufferScale;
 
         /// <summary>
@@ -197,6 +205,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(56)]
         public ImGuiViewportPtr OwnerViewport;
 
         /// <summary>
@@ -218,6 +227,7 @@ namespace Brutal.ImGuiApi
         ///     as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
         ///   </code>
         /// </remarks>
+        [FieldOffset(64)]
         public Ptr<ImVector<ImTextureDataPtr>> Textures;
     }
 
