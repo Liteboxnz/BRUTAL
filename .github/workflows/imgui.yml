@@ -99,7 +99,19 @@ jobs:
         if: matrix.rid != 'browser-wasm'
         working-directory: imgui
         shell: bash
-        run: dotnet run --project hello/Hello.csproj -c Release --nologo
+        run: |
+          set -euo pipefail
+          # macos-latest is arm64, and this matrix leg cross-compiles osx-x64.
+          # An arm64 process cannot load that dylib, so the test runs under Rosetta.
+          dotnet=(dotnet)
+          if [[ "${{ matrix.rid }}" == "osx-x64" && "$(uname -m)" == "arm64" ]]; then
+            curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+            bash /tmp/dotnet-install.sh --channel 8.0 --architecture x64 --install-dir "$HOME/dotnet-x64"
+            export DOTNET_ROOT="$HOME/dotnet-x64"
+            export DOTNET_MULTILEVEL_LOOKUP=0
+            dotnet=(arch -x86_64 "$DOTNET_ROOT/dotnet")
+          fi
+          "${dotnet[@]}" run --project hello/Hello.csproj -c Release --nologo
 
       - name: Upload install tree
         uses: actions/upload-artifact@v4
