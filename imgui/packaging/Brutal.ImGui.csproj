@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsPackable>true</IsPackable>
+    <PackageId>LiteboxNZ.Brutal.ImGui</PackageId>
+    <Authors>Liteboxnz</Authors>
+    <Description>Dear ImGui for win-x64, linux-x64, osx-x64, osx-arm64, and browser-wasm. One package contains the C# bindings, the static libraries used by NativeAOT and browser-wasm, and a shared library a JIT host can load. Static archives are passed to the linker only, so a browser-wasm publish does not copy them into the site.</Description>
+    <PackageLicenseFile>include/LICENSE.txt</PackageLicenseFile>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5104;NU5125;NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(NuspecBasePath)/include/**/*" Pack="true" PackagePath="include/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NuspecBasePath)/native/**/*" Pack="true" PackagePath="native/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NuspecBasePath)/layout/**/*" Pack="true" PackagePath="layout/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NuspecBasePath)/buildTransitive/**/*" Pack="true" PackagePath="buildTransitive/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(BrutalImGuiDll)" Pack="true" PackagePath="lib/net8.0/Brutal.ImGui.dll" Condition="'$(BrutalImGuiDll)' != ''" />
+  </ItemGroup>
+</Project>

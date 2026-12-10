@@ -12,10 +12,10 @@
  */
 
 using Brutal.GlfwApi;
-using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Backends;
 using Brutal.Numerics;
 using Brutal.WebGpuApi;
+using Brutal.ImGuiApi;
 
 if (!Glfw.Init())
     throw new InvalidOperationException("Failed to initialize GLFW.");
@@ -25,7 +25,7 @@ using var window = Glfw.CreateWindow(new GlfwWindow.CreateInfo { Title = "WebGPU
 
 ImGui.CreateContext();
 ImGui.GetIO().IniFilename = null;
-var glfwBackend = new GlfwBackend(window, GlfwBackend.ClientApi.Unknown);
+var glfwBackend = new ImGuiGlfwPlatform(window);
 
 var instance = Instance.Create();
 var surface = Surface.FromGlfwWindow(instance, window);
@@ -158,7 +158,7 @@ unsafe void Draw()
     glfwBackend.NewFrame();
     renderer!.NewFrame();
     ImGui.NewFrame();
-    ImGui.SetNextWindowSize(new float2(280, 100), ImGuiCond.FirstUseEver);
+    ImGui.SetNextWindowSize(new Vec2(280, 100), ImGuiCond.FirstUseEver);
     if (ImGui.Begin("WebGPU"u8))
     {
         ImGui.Text("Hello from the browser"u8);

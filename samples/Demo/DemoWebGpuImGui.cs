@@ -5,23 +5,22 @@
  * imgui_impl_wgpu. Press Escape to close it.
  *
  * Place wgpu_native (or Dawn) next to the application. See Hello/HelloWebGpu.cs.
- * Ahwoo.Brutal.Glfw is excluded because ImGui.Backends pulls it and WebGPU already
- * references the local Brutal.Glfw project. Both assemblies are named Brutal.Glfw.
+ * Input goes through ImGuiGlfwPlatform into Brutal.ImGui. Build the native
+ * library into imgui/dist first (see PackageReadme.md) so imgui.dll is next to this app.
  */
 
 #:property AllowUnsafeBlocks=true
 #:project ../../Brutal.WebGPU/Brutal.WebGPU.csproj
 #:project ../../Brutal.ImGui.Backends/WebGpu.csproj
-#:package Ahwoo.Brutal.ImGui@2026.10.3
-#:package Ahwoo.Brutal.ImGui.Backends@2026.10.3
-#:package Ahwoo.Brutal.Glfw@2026.10.5 ExcludeAssets=all
+#:project ../../Brutal.Glfw/Brutal.Glfw.csproj
+#:project ../../Brutal.ImGui/Brutal.ImGui.csproj
 #:package Ahwoo.Brutal.Numerics@2026.10.2
 
 using Brutal.GlfwApi;
-using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Backends;
 using Brutal.Numerics;
 using Brutal.WebGpuApi;
+using Brutal.ImGuiApi;
 
 if (!Glfw.Init())
 {
@@ -65,7 +64,7 @@ static unsafe void Run()
     var size = window.FramebufferSize;
     surface.Configure(device, format, (uint)size.X, (uint)size.Y);
 
-    using var glfwBackend = new GlfwBackend(window, GlfwBackend.ClientApi.Unknown);
+    using var glfwBackend = new ImGuiGlfwPlatform(window);
     using var backend = new WebGpuBackend(
         new WebGpuBackend.CreateInfo
         {
@@ -86,7 +85,7 @@ static unsafe void Run()
         glfwBackend.NewFrame();
         backend.NewFrame();
         ImGui.NewFrame();
-        ImGui.SetNextWindowSize(new float2(320, 120), ImGuiCond.FirstUseEver);
+        ImGui.SetNextWindowSize(new Vec2(320, 120), ImGuiCond.FirstUseEver);
         if (ImGui.Begin("WebGPU"u8))
         {
             ImGui.Text("Hello from WebGPU"u8);

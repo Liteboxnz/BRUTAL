@@ -1,7 +1,4 @@
-using System.Runtime.InteropServices;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
-using Brutal.Pointers;
 using Brutal.WebGpuApi;
 
 namespace Brutal.ImGuiApi.Backends;
@@ -18,8 +15,6 @@ namespace Brutal.ImGuiApi.Backends;
  */
 public sealed unsafe class WebGpuBackend : IRendererBackend
 {
-    static readonly Ptr<byte> Name = "Brutal.ImGuiApi.WebGpuBackend"u8;
-
     public struct CreateInfo
     {
         public required Device Device;
@@ -86,7 +81,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
     readonly Queue _queue;
     readonly WGPUTextureFormat _format;
     readonly Frame[] _frames;
-    readonly Dictionary<nint, BindGroup> _imageBindGroups = new();
+    readonly Dictionary<ulong, BindGroup> _imageBindGroups = new();
     readonly List<Texture> _textures = new();
     readonly List<TextureView> _textureViews = new();
 
@@ -102,7 +97,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
     BindGroup? _commonLinear;
     BindGroup? _commonNearest;
     int _frameIndex;
-    GCHandle _self;
+    int _vertexStride;
 
     public WebGpuBackend(in CreateInfo info)
     {
@@ -113,11 +108,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         _frames = new Frame[frames];
 
         var io = ImGui.GetIO();
-        _self = GCHandle.Alloc(this);
-        io.BackendRendererUserData = GCHandle.ToIntPtr(_self);
-        io.BackendRendererName = Name;
-        io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset;
-        io.BackendFlags |= ImGuiBackendFlags.RendererHasTextures;
+        io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset | ImGuiBackendFlags.RendererHasTextures;
         if (!OperatingSystem.IsBrowser())
             io.BackendFlags |= ImGuiBackendFlags.RendererHasViewports;
 
@@ -126,22 +117,18 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
 
     public void NewFrame() { }
 
-    public void RenderDrawData(ImDrawDataPtr drawData, RenderPassEncoder pass)
+    public void RenderDrawData(ImDrawData drawData, RenderPassEncoder pass)
     {
         var width = (int)(drawData.DisplaySize.X * drawData.FramebufferScale.X + 0.5f);
         var height = (int)(drawData.DisplaySize.Y * drawData.FramebufferScale.Y + 0.5f);
-        if (width <= 0 || height <= 0 || drawData.CmdLists.Count == 0 || _pipeline is null)
+        if (width <= 0 || height <= 0 || drawData.CmdListCount == 0 || _pipeline is null)
             return;
 
-        if (drawData.Textures.IsNotNull())
+        for (var i = 0; i < drawData.TextureCount; i++)
         {
-            var textures = drawData.Textures.Value;
-            for (var i = 0; i < textures.Count; i++)
-            {
-                var tex = textures[i];
-                if (tex.Status != ImTextureStatus.OK)
-                    UpdateTexture(tex);
-            }
+            var tex = drawData.GetTexture(i);
+            if (tex.Status != ImGuiTextureStatus.Ok)
+                UpdateTexture(tex);
         }
 
         _frameIndex++;
@@ -153,17 +140,22 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         var clipOff = drawData.DisplayPos;
         var vtxOffset = 0;
         var idxOffset = 0;
-        for (var listIndex = 0; listIndex < drawData.CmdLists.Count; listIndex++)
+        for (var listIndex = 0; listIndex < drawData.CmdListCount; listIndex++)
         {
-            var drawList = drawData.CmdLists[listIndex];
-            for (var cmdIndex = 0; cmdIndex < drawList.CmdBuffer.Count; cmdIndex++)
+            var drawList = drawData.GetCmdList(listIndex);
+            for (var cmdIndex = 0; cmdIndex < drawList.CmdCount; cmdIndex++)
             {
-                var cmd = new ImDrawCmdPtr(drawList.CmdBuffer.DataRaw + cmdIndex);
-                if (cmd.UserCallback != 0)
+                var cmd = drawList.GetCmd(cmdIndex);
+                if (cmd.HasUserCallback)
+                {
+                    if (cmd.IsResetRenderState)
+                        SetupRenderState(drawData, pass, frame, width, height);
+                    else
+                        cmd.InvokeUserCallback();
                     continue;
+                }
 
-                var texId = cmd.GetTexID();
-                if (_imageBindGroups.TryGetValue(texId.Value, out var imageGroup))
+                if (_imageBindGroups.TryGetValue(cmd.TexID, out var imageGroup))
                     pass.SetBindGroup(1, imageGroup);
 
                 var clipMinX = (cmd.ClipRect.X - clipOff.X) * clipScale.X;
@@ -194,8 +186,8 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
                 );
             }
 
-            idxOffset += drawList.IdxBuffer.Count;
-            vtxOffset += drawList.VtxBuffer.Count;
+            idxOffset += drawList.IdxCount;
+            vtxOffset += drawList.VtxCount;
         }
     }
 
@@ -224,9 +216,6 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
             frame.VertexBuffer?.Dispose();
             frame.IndexBuffer?.Dispose();
         }
-
-        if (_self.IsAllocated)
-            _self.Free();
     }
 
     void CreateDeviceObjects()
@@ -275,13 +264,18 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
             new WGPUPipelineLayoutDescriptor { BindGroupLayoutCount = 2, BindGroupLayouts = layouts }
         );
 
+        _vertexStride = ImDrawVert.Size;
+        if (_vertexStride < 20 || ImDrawIdx.Size != sizeof(ushort))
+            throw new InvalidOperationException(
+                $"Unexpected Dear ImGui vertex layout (vert {_vertexStride}, idx {ImDrawIdx.Size}).");
+
         var attributes = stackalloc WGPUVertexAttribute[3];
         attributes[0] = new WGPUVertexAttribute { Format = WGPUVertexFormat.Float32x2, Offset = 0, ShaderLocation = 0 };
         attributes[1] = new WGPUVertexAttribute { Format = WGPUVertexFormat.Float32x2, Offset = 8, ShaderLocation = 1 };
         attributes[2] = new WGPUVertexAttribute { Format = WGPUVertexFormat.Unorm8x4, Offset = 16, ShaderLocation = 2 };
         var bufferLayout = new WGPUVertexBufferLayout
         {
-            ArrayStride = (ulong)sizeof(ImDrawVert),
+            ArrayStride = (ulong)_vertexStride,
             StepMode = WGPUVertexStepMode.Vertex,
             AttributeCount = 3,
             Attributes = attributes,
@@ -376,14 +370,14 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         );
     }
 
-    void UploadGeometry(ImDrawDataPtr drawData, ref Frame frame)
+    void UploadGeometry(ImDrawData drawData, ref Frame frame)
     {
-        var vertexBytes = drawData.TotalVtxCount * sizeof(ImDrawVert);
+        var vertexBytes = drawData.TotalVtxCount * _vertexStride;
         var indexBytes = drawData.TotalIdxCount * sizeof(ushort);
         if (vertexBytes > 0 && (frame.VertexBuffer is null || frame.VertexCapacity < vertexBytes))
         {
             frame.VertexBuffer?.Dispose();
-            frame.VertexCapacity = vertexBytes + 5000 * sizeof(ImDrawVert);
+            frame.VertexCapacity = vertexBytes + 5000 * _vertexStride;
             frame.VertexBuffer = _device.CreateBuffer(
                 WGPUBufferUsage.CopyDst | WGPUBufferUsage.Vertex,
                 (ulong)frame.VertexCapacity
@@ -408,18 +402,22 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         fixed (byte* vtxPtr = vertices)
         fixed (byte* idxPtr = indices)
         {
-            var vtxDst = (ImDrawVert*)vtxPtr;
+            var vtxDst = vtxPtr;
             var idxDst = (ushort*)idxPtr;
-            for (var i = 0; i < drawData.CmdLists.Count; i++)
+            for (var i = 0; i < drawData.CmdListCount; i++)
             {
-                var list = drawData.CmdLists[i];
-                var vtxCount = list.VtxBuffer.Count;
-                var idxCount = list.IdxBuffer.Count;
+                var list = drawData.GetCmdList(i);
+                var vtxCount = list.VtxCount;
+                var idxCount = list.IdxCount;
                 if (vtxCount > 0)
-                    Buffer.MemoryCopy(list.VtxBuffer.DataRaw, vtxDst, vertexBytes, vtxCount * sizeof(ImDrawVert));
+                {
+                    var bytes = vtxCount * _vertexStride;
+                    Buffer.MemoryCopy((void*)list.VtxBuffer.Data, vtxDst, vertexBytes, bytes);
+                    vtxDst += bytes;
+                }
+
                 if (idxCount > 0)
-                    Buffer.MemoryCopy(list.IdxBuffer.DataRaw, idxDst, indexBytes, idxCount * sizeof(ushort));
-                vtxDst += vtxCount;
+                    Buffer.MemoryCopy((void*)list.IdxBuffer.Data, idxDst, indexBytes, idxCount * sizeof(ushort));
                 idxDst += idxCount;
             }
         }
@@ -431,7 +429,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         frame.IndexUploaded = indexBytes;
     }
 
-    void SetupRenderState(ImDrawDataPtr drawData, RenderPassEncoder pass, Frame frame, int width, int height)
+    void SetupRenderState(ImDrawData drawData, RenderPassEncoder pass, Frame frame, int width, int height)
     {
         var left = drawData.DisplayPos.X;
         var right = drawData.DisplayPos.X + drawData.DisplaySize.X;
@@ -477,9 +475,11 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         WebGpu.PInvoke.wgpuRenderPassEncoderSetBlendConstant(pass.Handle, &blend);
     }
 
-    void UpdateTexture(ImTextureDataPtr tex)
+    static ulong ViewId(TextureView view) => (ulong)(nuint)view.Handle.Handle;
+
+    void UpdateTexture(ImTextureData tex)
     {
-        if (tex.Status == ImTextureStatus.WantCreate)
+        if (tex.Status == ImGuiTextureStatus.WantCreate)
         {
             var descriptor = new WGPUTextureDescriptor
             {
@@ -517,28 +517,29 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
             );
             _textures.Add(texture);
             _textureViews.Add(view);
-            _imageBindGroups[view.Handle.Handle] = group;
-            tex.SetTexID(new ImTextureID(view.Handle.Handle));
+            var viewId = ViewId(view);
+            _imageBindGroups[viewId] = group;
+            tex.TexID = viewId;
         }
 
-        if (tex.Status is ImTextureStatus.WantCreate or ImTextureStatus.WantUpdates)
+        if (tex.Status is ImGuiTextureStatus.WantCreate or ImGuiTextureStatus.WantUpdates)
         {
-            var viewHandle = tex.GetTexID().Value;
+            var viewHandle = tex.TexID;
             Texture? texture = null;
-            var index = _textureViews.FindIndex(view => view.Handle.Handle == viewHandle);
+            var index = _textureViews.FindIndex(view => ViewId(view) == viewHandle);
             if (index >= 0)
                 texture = _textures[index];
             if (texture is not null)
                 WriteTexture(texture, tex);
-            tex.SetStatus(ImTextureStatus.OK);
+            tex.Status = ImGuiTextureStatus.Ok;
         }
 
-        if (tex.Status == ImTextureStatus.WantDestroy && tex.UnusedFrames > 0)
+        if (tex.Status == ImGuiTextureStatus.WantDestroy && tex.UnusedFrames > 0)
         {
-            var viewHandle = tex.GetTexID().Value;
+            var viewHandle = tex.TexID;
             if (_imageBindGroups.Remove(viewHandle, out var group))
                 group.Dispose();
-            var index = _textureViews.FindIndex(view => view.Handle.Handle == viewHandle);
+            var index = _textureViews.FindIndex(view => ViewId(view) == viewHandle);
             if (index >= 0)
             {
                 _textureViews[index].Dispose();
@@ -547,27 +548,27 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
                 _textures.RemoveAt(index);
             }
 
-            tex.SetTexID(default);
-            tex.SetStatus(ImTextureStatus.Destroyed);
+            tex.TexID = 0;
+            tex.Status = ImGuiTextureStatus.Destroyed;
         }
     }
 
-    void WriteTexture(Texture texture, ImTextureDataPtr tex)
+    void WriteTexture(Texture texture, ImTextureData tex)
     {
         var width = tex.Width;
         var height = tex.Height;
         var row = width * tex.BytesPerPixel;
         var aligned = (row + 255) & ~255;
-        var pixels = tex.GetPixels();
+        var pixels = (byte*)tex.Pixels;
         byte[]? padded = null;
-        void* data = pixels.Pointer;
+        void* data = pixels;
         var dataSize = (nuint)(aligned * height);
         if (aligned != row)
         {
             padded = new byte[aligned * height];
             for (var y = 0; y < height; y++)
             {
-                new Span<byte>((byte*)pixels.Pointer + y * row, row).CopyTo(padded.AsSpan(y * aligned, row));
+                new Span<byte>(pixels + y * row, row).CopyTo(padded.AsSpan(y * aligned, row));
             }
 
             dataSize = (nuint)padded.Length;

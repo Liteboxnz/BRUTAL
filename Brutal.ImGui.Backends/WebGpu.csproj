@@ -8,31 +8,28 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>Brutal.ImGuiApi.Backends</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Version>0.1.0-preview.3</Version>
+    <Version>0.1.0-preview.4</Version>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.ImGui.WebGpu</PackageId>
-    <Description>Unofficial Dear ImGui WebGPU renderer for BRUTAL. Loaded beside Ahwoo.Brutal.ImGui.Backends. Browser builds link Dear ImGui's native library (imgui.a) so DllImport("imgui") resolves. Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
+    <Description>Unofficial Dear ImGui WebGPU renderer for BRUTAL. Draws through Brutal.ImGui (one Dear ImGui version on desktop and browser-wasm). Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
     <PackageReadmeFile>PackageReadme.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <RepositoryUrl>https://github.com/Liteboxnz/BRUTAL</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Interfaces\IRendererBackend.cs" />
     <Compile Include="RendererBackends\WebGpuBackend.cs" />
+    <Compile Include="PlatformBackends\ImGuiGlfwPlatform.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Brutal.WebGPU\Brutal.WebGPU.csproj" />
-    <PackageReference Include="Ahwoo.Brutal.ImGui" Version="2026.10.3" />
-    <PackageReference Include="Ahwoo.Brutal.ImGui.Backends" Version="2026.10.3" />
-    <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.5">
-      <ExcludeAssets>all</ExcludeAssets>
-    </PackageReference>
+    <ProjectReference Include="..\Brutal.Glfw\Brutal.Glfw.csproj" />
+    <ProjectReference Include="..\Brutal.ImGui\Brutal.ImGui.csproj" />
     <PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="buildTransitive\LiteboxNZ.Brutal.ImGui.WebGpu.targets" Pack="true" PackagePath="buildTransitive\" />
-    <None Include="native\browser-wasm\imgui.a" Pack="true" PackagePath="native\browser-wasm\" />
-    <None Include="native\browser-wasm\LICENSE-DearImGui.txt" Pack="true" PackagePath="\" />
+    <None Include="..\imgui\external\imgui\LICENSE.txt" Pack="true" PackagePath="\" />
     <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
   </ItemGroup>

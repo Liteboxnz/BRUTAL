@@ -1,0 +1,195 @@
+name: Build ImGui
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "imgui/**"
+      - "Brutal.ImGui/**"
+      - ".github/workflows/imgui.yml"
+  pull_request:
+    paths:
+      - "imgui/**"
+      - "Brutal.ImGui/**"
+      - ".github/workflows/imgui.yml"
+
+permissions:
+  contents: write
+
+# One Dear ImGui (docking, pinned in imgui/external/imgui/IMGUI_PIN.txt) built for
+# win-x64, linux-x64, osx-x64, osx-arm64, and browser-wasm. Every target compiles
+# the same sources with the same imconfig. C# calls the C API in imbindings_api.h,
+# which passes only pointers, ints, floats, and bytes, so wasm32 and 64-bit desktop
+# share one binding.
+#
+# browser-wasm is wasm32, produced with the emsdk version pinned below.
+# Link that archive with a .NET browser-wasm SDK that uses a compatible emscripten.
+# A run dispatched from a v* tag also publishes the combined package.
+
+jobs:
+  build:
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            generator: vs
+          - rid: linux-x64
+            os: ubuntu-latest
+            generator: ninja
+          - rid: osx-arm64
+            os: macos-latest
+            generator: ninja
+          - rid: osx-x64
+            os: macos-latest
+            generator: ninja
+            extra: -DCMAKE_OSX_ARCHITECTURES=x86_64
+          - rid: browser-wasm
+            os: ubuntu-latest
+            generator: emcmake
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Emscripten
+        if: matrix.rid == 'browser-wasm'
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.15
+          actions-cache-folder: emsdk-cache
+
+      - name: Configure
+        working-directory: imgui
+        shell: bash
+        run: |
+          set -euo pipefail
+          extra="${{ matrix.extra }}"
+          case "${{ matrix.generator }}" in
+            emcmake)
+              emcmake cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DIMBIND_RID="${{ matrix.rid }}"
+              ;;
+            ninja)
+              cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DIMBIND_RID="${{ matrix.rid }}" ${extra}
+              ;;
+            vs)
+              cmake -S . -B build -A x64 -DIMBIND_RID="${{ matrix.rid }}"
+              ;;
+          esac
+
+      - name: Build and install
+        working-directory: imgui
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build build --config Release
+          cmake --install build --config Release --prefix dist
+
+      - name: Setup .NET
+        if: matrix.rid != 'browser-wasm'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Headless binding smoke test
+        if: matrix.rid != 'browser-wasm'
+        working-directory: imgui
+        shell: bash
+        run: dotnet run --project hello/Hello.csproj -c Release --nologo
+
+      - name: Upload install tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.rid }}
+          path: imgui/dist
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    name: Package combined natives
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download RID artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: artifacts
+          merge-multiple: false
+
+      - name: Stage package
+        id: version
+        run: |
+          set -euo pipefail
+          python3 imgui/scripts/stage_release.py --artifacts artifacts --stage stage
+          version="$(date -u +%Y.%-m.%-d)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "PACKAGE_VERSION=${version}" >> "$GITHUB_ENV"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Pack
+        run: |
+          set -euo pipefail
+          dotnet build Brutal.ImGui/Brutal.ImGui.csproj -c Release --nologo
+          dotnet pack imgui/packaging/Brutal.ImGui.csproj \
+            -p:PackageVersion="${PACKAGE_VERSION}" \
+            -p:NuspecBasePath="${GITHUB_WORKSPACE}/stage" \
+            -p:BrutalImGuiDll="${GITHUB_WORKSPACE}/Brutal.ImGui/bin/Release/net8.0/Brutal.ImGui.dll" \
+            -o nupkg
+          python3 - <<'PY'
+          import hashlib, pathlib, zipfile
+          required = (
+              "lib/net8.0/Brutal.ImGui.dll",
+              "native/win-x64/imgui.lib",
+              "native/linux-x64/libimgui.a",
+              "native/osx-x64/libimgui.a",
+              "native/osx-arm64/libimgui.a",
+              "native/browser-wasm/libimgui.a",
+              "buildTransitive/LiteboxNZ.Brutal.ImGui.targets",
+          )
+          nupkgs = sorted(pathlib.Path("nupkg").glob("*.nupkg"))
+          if len(nupkgs) != 1:
+              raise SystemExit(f"expected one nupkg, found {nupkgs}")
+          with zipfile.ZipFile(nupkgs[0]) as package:
+              names = set(package.namelist())
+          missing = [path for path in required if path not in names]
+          if missing:
+              raise SystemExit("package is missing: " + ", ".join(missing))
+          root = pathlib.Path("stage")
+          zip_path = pathlib.Path("nupkg") / "Brutal.ImGui-native.zip"
+          with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+              for path in sorted(root.rglob("*")):
+                  if path.is_file():
+                      archive.write(path, path.relative_to(root).as_posix())
+          lines = []
+          for path in [zip_path, *nupkgs]:
+              lines.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}")
+          pathlib.Path("nupkg/SHA256SUMS").write_text("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload combined package
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteboxNZ.Brutal.ImGui-${{ steps.version.outputs.version }}
+          path: nupkg
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            nupkg/*

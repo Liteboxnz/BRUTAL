@@ -17,3 +17,8 @@
 /.vs
 /Brutal.OpenAl/obj
 /Brutal.ImGui.Backends/.vs
+/imgui/build/
+/imgui/build-*/
+/imgui/dist/
+/Brutal.ImGui/obj
+/Brutal.ImGui/bin

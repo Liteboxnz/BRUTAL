@@ -1,0 +1,4 @@
+﻿url: https://github.com/ocornut/imgui.git
+branch: docking
+commit: a3ba4366f29501e47f6e8096c244179eb66ff317
+version: 1.93.2 WIP

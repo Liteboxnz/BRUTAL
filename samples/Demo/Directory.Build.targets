@@ -1,0 +1,8 @@
+<Project>
+  <!-- File-based dotnet run of DemoWebGpuImGui.cs picks this up from the sample directory.
+       It copies the JIT shared library next to the app after the native install into imgui/dist. -->
+  <PropertyGroup>
+    <BrutalImGuiNativeRoot Condition="'$(BrutalImGuiNativeRoot)' == ''">$(MSBuildThisFileDirectory)..\..\imgui\dist\native\</BrutalImGuiNativeRoot>
+  </PropertyGroup>
+  <Import Project="..\..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.targets" />
+</Project>
