@@ -103,6 +103,8 @@ jobs:
           set -euo pipefail
           # macos-latest is arm64, and this matrix leg cross-compiles osx-x64.
           # An arm64 process cannot load that dylib, so the test runs under Rosetta.
+          # Do not pass -r: Hello.csproj turns that into PublishAot. The x64 dotnet
+          # selects osx-x64 from ProcessArchitecture (OSArchitecture stays Arm64).
           dotnet=(dotnet)
           if [[ "${{ matrix.rid }}" == "osx-x64" && "$(uname -m)" == "arm64" ]]; then
             curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh

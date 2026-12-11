@@ -41,7 +41,9 @@ static class NativeLoad
             return "win-x64";
         if (OperatingSystem.IsLinux())
             return "linux-x64";
-        return RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "osx-arm64" : "osx-x64";
+        // OSArchitecture stays Arm64 for an x64 process under Rosetta. The dylib
+        // has to match the process that calls dlopen.
+        return RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "osx-arm64" : "osx-x64";
     }
 
     static string FileName()

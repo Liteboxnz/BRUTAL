@@ -19,8 +19,9 @@
     <_BrutalImGuiRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_BrutalImGuiRid>
     <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win-x64</_BrutalImGuiRid>
     <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</_BrutalImGuiRid>
-    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">osx-arm64</_BrutalImGuiRid>
-    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' != 'Arm64'">osx-x64</_BrutalImGuiRid>
+    <!-- ProcessArchitecture, not OSArchitecture: Rosetta keeps the OS at Arm64 while dotnet itself is x64. -->
+    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)' == 'Arm64'">osx-arm64</_BrutalImGuiRid>
+    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)' != 'Arm64'">osx-x64</_BrutalImGuiRid>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(BrutalImGuiLib)' == '' and '$(_BrutalImGuiRid)' == 'win-x64'">
