@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.134">
+  <!--
+    dotnet build Packages.csproj -c Release
+    Packs every project that is not marked IsPackable=false into artifacts/.
+    Package versions use the date form YYYY.M.D.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <ArtifactsDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)artifacts\'))</ArtifactsDir>
+    <BrutalImGuiDll>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Brutal.ImGui\bin\$(Configuration)\net10.0\Brutal.ImGui.dll'))</BrutalImGuiDll>
+    <BrutalImGuiNativeRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)imgui\dist'))</BrutalImGuiNativeRoot>
+  </PropertyGroup>
+
+  <Target Name="PackPackages" AfterTargets="Build">
+    <Error Text="imgui/dist is missing. Build or extract the native libraries before packing."
+           Condition="!Exists('$(BrutalImGuiNativeRoot)\native')" />
+    <ItemGroup>
+      <_Candidate Include="$(MSBuildThisFileDirectory)**\*.csproj"
+                  Exclude="$(MSBuildThisFileFullPath)" />
+      <_Packable Include="@(_Candidate)"
+                 Condition="!$([System.IO.File]::ReadAllText('%(Identity)').Contains('&lt;IsPackable&gt;false&lt;/IsPackable&gt;'))" />
+    </ItemGroup>
+    <Error Text="No packable projects found." Condition="'@(_Packable)' == ''" />
+    <Message Importance="high" Text="Packing %(_Packable.Identity)" />
+    <MSBuild Projects="$(MSBuildThisFileDirectory)Brutal.ImGui\Brutal.ImGui.csproj"
+             Targets="Restore;Build"
+             Properties="Configuration=$(Configuration)" />
+    <MSBuild Projects="@(_Packable)"
+             Targets="Restore;Pack"
+             BuildInParallel="false"
+             Properties="Configuration=$(Configuration);PackageOutputPath=$(ArtifactsDir);NuspecBasePath=$(BrutalImGuiNativeRoot);BrutalImGuiDll=$(BrutalImGuiDll)" />
+  </Target>
+</Project>

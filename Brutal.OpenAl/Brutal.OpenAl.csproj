@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Brutal.OpenAlApi</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Version>0.1.0-preview.1</Version>
+    <Version>2026.12.11</Version>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.OpenAL</PackageId>
     <Description>Unofficial browser-capable OpenAL bindings for BRUTAL. Skips the desktop native-library load on browser-wasm and links Emscripten's OpenAL port (-lopenal), which plays through Web Audio. Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>

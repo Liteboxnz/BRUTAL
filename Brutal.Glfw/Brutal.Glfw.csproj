@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Brutal.GlfwApi</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Version>0.1.0-preview.1</Version>
+    <Version>2026.12.11</Version>
     <!-- Ahwoo.Brutal.ImGui.Backends is compiled against Brutal.Glfw 1.0.0.0. This project
          keeps that assembly version so the browser fork can stand in for the desktop package. -->
     <AssemblyVersion>1.0.0.0</AssemblyVersion>

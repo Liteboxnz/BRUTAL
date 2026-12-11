@@ -8,6 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <NoWarn>$(NoWarn);CA2255</NoWarn>
+    <IsPackable>false</IsPackable>
     <Description>Dear ImGui bindings for BRUTAL. The same API is used on desktop and browser-wasm. Calls go through the C API, so pointer-sized native fields are not mirrored in C#.</Description>
   </PropertyGroup>
   <ItemGroup>

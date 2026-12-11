@@ -4,6 +4,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IsPackable>true</IsPackable>
+    <Version>2026.12.11</Version>
     <PackageId>LiteboxNZ.Brutal.ImGui</PackageId>
     <Authors>Liteboxnz</Authors>
     <Description>Dear ImGui for win-x64, linux-x64, osx-x64, osx-arm64, and browser-wasm. One package contains the C# bindings, the static libraries used by NativeAOT and browser-wasm, and a shared library a JIT host can load. Static archives are passed to the linker only, so a browser-wasm publish does not copy them into the site.</Description>
@@ -16,6 +17,7 @@
     <None Include="$(NuspecBasePath)/native/**/*" Pack="true" PackagePath="native/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="$(NuspecBasePath)/layout/**/*" Pack="true" PackagePath="layout/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="$(NuspecBasePath)/buildTransitive/**/*" Pack="true" PackagePath="buildTransitive/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Remove="$(NuspecBasePath)/buildTransitive/ImBindings.ImGui.targets" />
     <None Include="$(BrutalImGuiDll)" Pack="true" PackagePath="lib/net10.0/Brutal.ImGui.dll" Condition="'$(BrutalImGuiDll)' != ''" />
   </ItemGroup>
 </Project>

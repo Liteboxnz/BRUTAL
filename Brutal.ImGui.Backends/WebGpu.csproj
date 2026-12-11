@@ -8,7 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <RootNamespace>Brutal.ImGuiApi.Backends</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Version>0.1.0-preview.4</Version>
+    <Version>2026.12.11</Version>
     <Authors>Liteboxnz</Authors>
     <PackageId>LiteboxNZ.Brutal.ImGui.WebGpu</PackageId>
     <Description>Unofficial Dear ImGui WebGPU renderer for BRUTAL. Draws through Brutal.ImGui (one Dear ImGui version on desktop and browser-wasm). Web builds require the .NET 11 wasm workload (net11.0-browser). Ahwoo does not ship or support this package.</Description>
