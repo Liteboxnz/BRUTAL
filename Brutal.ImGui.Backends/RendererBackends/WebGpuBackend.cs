@@ -374,6 +374,10 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
     {
         var vertexBytes = drawData.TotalVtxCount * _vertexStride;
         var indexBytes = drawData.TotalIdxCount * sizeof(ushort);
+        // Triangle lists make the index count a multiple of 3, so the byte size can be 2 mod 4.
+        // WebGPU createBuffer and writeBuffer both require a multiple of 4. The extra bytes stay zero
+        // and are never drawn; DrawIndexed uses ElemCount.
+        var indexUpload = (indexBytes + 3) & ~3;
         if (vertexBytes > 0 && (frame.VertexBuffer is null || frame.VertexCapacity < vertexBytes))
         {
             frame.VertexBuffer?.Dispose();
@@ -384,10 +388,10 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
             );
         }
 
-        if (indexBytes > 0 && (frame.IndexBuffer is null || frame.IndexCapacity < indexBytes))
+        if (indexUpload > 0 && (frame.IndexBuffer is null || frame.IndexCapacity < indexUpload))
         {
             frame.IndexBuffer?.Dispose();
-            frame.IndexCapacity = indexBytes + 10000 * sizeof(ushort);
+            frame.IndexCapacity = indexUpload + 10000 * sizeof(ushort);
             frame.IndexBuffer = _device.CreateBuffer(
                 WGPUBufferUsage.CopyDst | WGPUBufferUsage.Index,
                 (ulong)frame.IndexCapacity
@@ -398,7 +402,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
             return;
 
         var vertices = new byte[vertexBytes];
-        var indices = new byte[indexBytes];
+        var indices = new byte[indexUpload];
         fixed (byte* vtxPtr = vertices)
         fixed (byte* idxPtr = indices)
         {
@@ -423,7 +427,7 @@ public sealed unsafe class WebGpuBackend : IRendererBackend
         }
 
         _queue.WriteBuffer(frame.VertexBuffer, 0, vertices);
-        if (indexBytes > 0)
+        if (indexUpload > 0)
             _queue.WriteBuffer(frame.IndexBuffer, 0, indices);
         frame.VertexUploaded = vertexBytes;
         frame.IndexUploaded = indexBytes;
