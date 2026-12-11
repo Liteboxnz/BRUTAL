@@ -93,7 +93,7 @@ jobs:
         if: matrix.rid != 'browser-wasm'
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Headless binding smoke test
         if: matrix.rid != 'browser-wasm'
@@ -106,7 +106,7 @@ jobs:
           dotnet=(dotnet)
           if [[ "${{ matrix.rid }}" == "osx-x64" && "$(uname -m)" == "arm64" ]]; then
             curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
-            bash /tmp/dotnet-install.sh --channel 8.0 --architecture x64 --install-dir "$HOME/dotnet-x64"
+            bash /tmp/dotnet-install.sh --channel 10.0 --architecture x64 --install-dir "$HOME/dotnet-x64"
             export DOTNET_ROOT="$HOME/dotnet-x64"
             export DOTNET_MULTILEVEL_LOOKUP=0
             dotnet=(arch -x86_64 "$DOTNET_ROOT/dotnet")
@@ -148,7 +148,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Pack
         run: |
@@ -157,12 +157,12 @@ jobs:
           dotnet pack imgui/packaging/Brutal.ImGui.csproj \
             -p:PackageVersion="${PACKAGE_VERSION}" \
             -p:NuspecBasePath="${GITHUB_WORKSPACE}/stage" \
-            -p:BrutalImGuiDll="${GITHUB_WORKSPACE}/Brutal.ImGui/bin/Release/net8.0/Brutal.ImGui.dll" \
+            -p:BrutalImGuiDll="${GITHUB_WORKSPACE}/Brutal.ImGui/bin/Release/net10.0/Brutal.ImGui.dll" \
             -o nupkg
           python3 - <<'PY'
           import hashlib, pathlib, zipfile
           required = (
-              "lib/net8.0/Brutal.ImGui.dll",
+              "lib/net10.0/Brutal.ImGui.dll",
               "native/win-x64/imgui.lib",
               "native/linux-x64/libimgui.a",
               "native/osx-x64/libimgui.a",

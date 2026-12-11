@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IsPackable>true</IsPackable>
@@ -16,6 +16,6 @@
     <None Include="$(NuspecBasePath)/native/**/*" Pack="true" PackagePath="native/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="$(NuspecBasePath)/layout/**/*" Pack="true" PackagePath="layout/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="$(NuspecBasePath)/buildTransitive/**/*" Pack="true" PackagePath="buildTransitive/%(RecursiveDir)%(Filename)%(Extension)" />
-    <None Include="$(BrutalImGuiDll)" Pack="true" PackagePath="lib/net8.0/Brutal.ImGui.dll" Condition="'$(BrutalImGuiDll)' != ''" />
+    <None Include="$(BrutalImGuiDll)" Pack="true" PackagePath="lib/net10.0/Brutal.ImGui.dll" Condition="'$(BrutalImGuiDll)' != ''" />
   </ItemGroup>
 </Project>
