@@ -12,6 +12,5 @@
 /.vs
 /imgui/build/
 /imgui/build-*/
-/imgui/dist/
 /Brutal.*/obj
 /Brutal.*/bin
