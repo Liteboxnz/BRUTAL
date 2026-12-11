@@ -1,0 +1,59 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Links the Dear ImGui native library for the current runtime identifier.
+      win-x64, linux-x64, osx-x64, osx-arm64
+        PublishAot: static archive as a NativeLibrary
+        otherwise:  shared library copied next to the app
+      browser-wasm: static archive as a NativeFileReference
+
+    Archives live under native/<rid>/, not runtimes/<rid>/native/, so NuGet
+    does not copy a static archive into a browser publish.
+    In this repo the libraries are produced into imgui/dist/native.
+    A packed nupkg keeps them under native/ next to buildTransitive/.
+  -->
+
+  <PropertyGroup>
+    <_BrutalImGuiRoot>$(MSBuildThisFileDirectory)..\</_BrutalImGuiRoot>
+    <BrutalImGuiNativeRoot Condition="'$(BrutalImGuiNativeRoot)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\imgui\dist\native')">$(MSBuildThisFileDirectory)..\..\imgui\dist\native\</BrutalImGuiNativeRoot>
+    <BrutalImGuiNativeRoot Condition="'$(BrutalImGuiNativeRoot)' == ''">$(_BrutalImGuiRoot)native\</BrutalImGuiNativeRoot>
+    <_BrutalImGuiRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_BrutalImGuiRid>
+    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win-x64</_BrutalImGuiRid>
+    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</_BrutalImGuiRid>
+    <!-- ProcessArchitecture, not OSArchitecture: Rosetta keeps the OS at Arm64 while dotnet itself is x64. -->
+    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)' == 'Arm64'">osx-arm64</_BrutalImGuiRid>
+    <_BrutalImGuiRid Condition="'$(_BrutalImGuiRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)' != 'Arm64'">osx-x64</_BrutalImGuiRid>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(BrutalImGuiLib)' == '' and '$(_BrutalImGuiRid)' == 'win-x64'">
+    <BrutalImGuiLib>$(BrutalImGuiNativeRoot)win-x64\imgui.lib</BrutalImGuiLib>
+    <BrutalImGuiShared>$(BrutalImGuiNativeRoot)win-x64\imgui.dll</BrutalImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BrutalImGuiLib)' == '' and '$(_BrutalImGuiRid)' == 'linux-x64'">
+    <BrutalImGuiLib>$(BrutalImGuiNativeRoot)linux-x64\libimgui.a</BrutalImGuiLib>
+    <BrutalImGuiShared>$(BrutalImGuiNativeRoot)linux-x64\libimgui.so</BrutalImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BrutalImGuiLib)' == '' and '$(_BrutalImGuiRid)' == 'osx-x64'">
+    <BrutalImGuiLib>$(BrutalImGuiNativeRoot)osx-x64\libimgui.a</BrutalImGuiLib>
+    <BrutalImGuiShared>$(BrutalImGuiNativeRoot)osx-x64\libimgui.dylib</BrutalImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BrutalImGuiLib)' == '' and '$(_BrutalImGuiRid)' == 'osx-arm64'">
+    <BrutalImGuiLib>$(BrutalImGuiNativeRoot)osx-arm64\libimgui.a</BrutalImGuiLib>
+    <BrutalImGuiShared>$(BrutalImGuiNativeRoot)osx-arm64\libimgui.dylib</BrutalImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BrutalImGuiLib)' == '' and '$(_BrutalImGuiRid)' == 'browser-wasm'">
+    <BrutalImGuiLib>$(BrutalImGuiNativeRoot)browser-wasm\libimgui.a</BrutalImGuiLib>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_BrutalImGuiRid)' == 'browser-wasm' and '$(BrutalImGuiLib)' != ''">
+    <NativeFileReference Include="$(BrutalImGuiLib)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_BrutalImGuiRid)' != 'browser-wasm' and '$(PublishAot)' == 'true' and '$(BrutalImGuiLib)' != ''">
+    <NativeLibrary Include="$(BrutalImGuiLib)" />
+    <DirectPInvoke Include="imgui" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_BrutalImGuiRid)' != 'browser-wasm' and '$(PublishAot)' != 'true' and '$(BrutalImGuiShared)' != '' and Exists('$(BrutalImGuiShared)')">
+    <Content Include="$(BrutalImGuiShared)" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

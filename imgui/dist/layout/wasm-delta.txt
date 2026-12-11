@@ -1,0 +1,52 @@
+browser-wasm versus linux-x64.
+Pointer-sized fields move. ImU64 fields (ImTextureID) should not.
+pointer 8 -> 4
+long    8 -> 4
+size_t  8 -> 4
+
+ImDrawCmd: size 72->64  align 8->8
+  UserCallback: 48 -> 44
+  UserCallbackData: 56 -> 48
+  UserCallbackDataOffset: 68 -> 56
+  UserCallbackDataSize: 64 -> 52
+ImDrawData: size 80->64  align 8->4
+  DisplayPos: 32 -> 28
+  DisplaySize: 40 -> 36
+  FramebufferScale: 48 -> 44
+  Textures: 64 -> 56
+ImDrawIdx: identical  size=2 align=2
+ImDrawList: size 248->200  align 8->8
+  IdxBuffer: 16 -> 12
+  VtxBuffer: 32 -> 24
+ImDrawVert: identical  size=20 align=4
+ImGuiIO: size 3088->3024  align 8->8
+  Fonts: 56 -> 44
+  InputQueueCharacters: 3064 -> 3008
+  MousePos: 248 -> 196
+  WantCaptureMouse: 200 -> 156
+ImGuiKeyData: identical  size=16 align=4
+ImGuiPayload: size 64->56  align 8->4
+  DataSize: 8 -> 4
+  DataType: 24 -> 20
+  Delivery: 58 -> 54
+  Preview: 57 -> 53
+ImGuiStoragePair: size 16->8  align 8->4
+  val_i: 8 -> 4
+  val_p: 8 -> 4
+ImGuiStyle: identical  size=1388 align=4
+ImTextureData: size 96->80  align 8->8
+  BytesPerPixel: 44 -> 36
+  Format: 32 -> 24
+  Height: 40 -> 32
+  Pixels: 48 -> 40
+  TexID: 24 -> 16
+  UnusedFrames: 88 -> 72
+  UpdateRect: 64 -> 52
+  Updates: 72 -> 60
+  WantDestroyNextFrame: 95 -> 79
+  Width: 36 -> 28
+ImTextureID: identical  size=8 align=8
+ImTextureRef: identical  size=16 align=8
+ImVec2: identical  size=8 align=4
+ImVec4: identical  size=16 align=4
+ImVector_int: size 16->12  align 8->4

@@ -42,7 +42,6 @@
 [Bb]uild/
 [Bb]uild-*/
 cmake-build-*/
-dist/
 stage/
 artifacts/
 nupkg/
@@ -65,6 +64,13 @@ compile_commands.json
 
 # vcpkg
 vcpkg_installed/
+
+# imgui/dist is the vendored install. The patterns above still hide its libraries.
+!dist/**/*.dll
+!dist/**/*.so
+!dist/**/*.dylib
+!dist/**/*.a
+!dist/**/*.lib
 
 # debug information files
 *.dwo

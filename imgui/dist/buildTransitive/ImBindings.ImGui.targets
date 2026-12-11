@@ -1,0 +1,64 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Imported through the NuGet buildTransitive folder, so a project that
+    references this package only indirectly still links the static library.
+
+    RuntimeIdentifier selects the archive. When it is empty, the host OS is
+    used so `dotnet run` without -r still finds a library.
+      win-x64, linux-x64, osx-x64, osx-arm64
+        PublishAot: static archive as a NativeLibrary (NativeAOT)
+        otherwise:  shared library copied next to the app (JIT P/Invoke)
+      browser-wasm: static archive as a NativeFileReference (.NET wasm SDK)
+
+    Archives are stored under native/<rid>/, not runtimes/<rid>/native/.
+    NuGet treats runtimes/ as copy-local assets, which would publish the
+    static archive next to a browser-wasm app and increase the site size.
+    NativeFileReference and NativeLibrary only pass the file to the linker.
+    The shared library is an explicit Content item, and only for a JIT build.
+  -->
+
+  <PropertyGroup>
+    <_ImBindingsRoot>$(MSBuildThisFileDirectory)..\</_ImBindingsRoot>
+    <_ImBindingsNativeRoot Condition="'$(ImBindingsNativeRoot)' != ''">$(ImBindingsNativeRoot)</_ImBindingsNativeRoot>
+    <_ImBindingsNativeRoot Condition="'$(ImBindingsNativeRoot)' == ''">$(_ImBindingsRoot)native\</_ImBindingsNativeRoot>
+    <ImBindingsImGuiInclude Condition="'$(ImBindingsImGuiInclude)' == ''">$(_ImBindingsRoot)include\</ImBindingsImGuiInclude>
+    <_ImBindingsRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_ImBindingsRid>
+    <_ImBindingsRid Condition="'$(_ImBindingsRid)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win-x64</_ImBindingsRid>
+    <_ImBindingsRid Condition="'$(_ImBindingsRid)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</_ImBindingsRid>
+    <_ImBindingsRid Condition="'$(_ImBindingsRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">osx-arm64</_ImBindingsRid>
+    <_ImBindingsRid Condition="'$(_ImBindingsRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' != 'Arm64'">osx-x64</_ImBindingsRid>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ImBindingsImGuiLib)' == '' and '$(_ImBindingsRid)' == 'win-x64'">
+    <ImBindingsImGuiLib>$(_ImBindingsNativeRoot)win-x64\imgui.lib</ImBindingsImGuiLib>
+    <ImBindingsImGuiShared>$(_ImBindingsNativeRoot)win-x64\imgui.dll</ImBindingsImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ImBindingsImGuiLib)' == '' and '$(_ImBindingsRid)' == 'linux-x64'">
+    <ImBindingsImGuiLib>$(_ImBindingsNativeRoot)linux-x64\libimgui.a</ImBindingsImGuiLib>
+    <ImBindingsImGuiShared>$(_ImBindingsNativeRoot)linux-x64\libimgui.so</ImBindingsImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ImBindingsImGuiLib)' == '' and '$(_ImBindingsRid)' == 'osx-x64'">
+    <ImBindingsImGuiLib>$(_ImBindingsNativeRoot)osx-x64\libimgui.a</ImBindingsImGuiLib>
+    <ImBindingsImGuiShared>$(_ImBindingsNativeRoot)osx-x64\libimgui.dylib</ImBindingsImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ImBindingsImGuiLib)' == '' and '$(_ImBindingsRid)' == 'osx-arm64'">
+    <ImBindingsImGuiLib>$(_ImBindingsNativeRoot)osx-arm64\libimgui.a</ImBindingsImGuiLib>
+    <ImBindingsImGuiShared>$(_ImBindingsNativeRoot)osx-arm64\libimgui.dylib</ImBindingsImGuiShared>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ImBindingsImGuiLib)' == '' and '$(_ImBindingsRid)' == 'browser-wasm'">
+    <ImBindingsImGuiLib>$(_ImBindingsNativeRoot)browser-wasm\libimgui.a</ImBindingsImGuiLib>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_ImBindingsRid)' == 'browser-wasm' and '$(ImBindingsImGuiLib)' != ''">
+    <NativeFileReference Include="$(ImBindingsImGuiLib)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_ImBindingsRid)' != 'browser-wasm' and '$(PublishAot)' == 'true' and '$(ImBindingsImGuiLib)' != ''">
+    <NativeLibrary Include="$(ImBindingsImGuiLib)" />
+    <DirectPInvoke Include="imgui" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_ImBindingsRid)' != 'browser-wasm' and '$(PublishAot)' != 'true' and '$(ImBindingsImGuiShared)' != '' and Exists('$(ImBindingsImGuiShared)')">
+    <Content Include="$(ImBindingsImGuiShared)" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,34 @@
+{
+  "imgui_version": "1.93.2 WIP",
+  "imgui_git": "a3ba4366f29501e47f6e8096c244179eb66ff317",
+  "rid": "osx-x64",
+  "abi": {
+    "pointer": 8,
+    "pointer_align": 8,
+    "long": 8,
+    "size_t": 8,
+    "bool": 1,
+    "wchar_t": 4,
+    "long_long": 8,
+    "long_long_align": 8,
+    "char_signed": true
+  },
+  "types": {
+    "ImVec2": {"size": 8, "align": 4, "fields": {}},
+    "ImVec4": {"size": 16, "align": 4, "fields": {}},
+    "ImDrawVert": {"size": 20, "align": 4, "fields": {}},
+    "ImDrawIdx": {"size": 2, "align": 2, "fields": {}},
+    "ImTextureID": {"size": 8, "align": 8, "fields": {}},
+    "ImTextureRef": {"size": 16, "align": 8, "fields": {"_TexData": 0, "_TexID": 8}},
+    "ImVector_int": {"size": 16, "align": 8, "fields": {"Size": 0, "Capacity": 4, "Data": 8}},
+    "ImDrawCmd": {"size": 72, "align": 8, "fields": {"ClipRect": 0, "TexRef": 16, "VtxOffset": 32, "IdxOffset": 36, "ElemCount": 40, "UserCallback": 48, "UserCallbackData": 56, "UserCallbackDataSize": 64, "UserCallbackDataOffset": 68}},
+    "ImGuiKeyData": {"size": 16, "align": 4, "fields": {"Down": 0, "DownDuration": 4, "DownDurationPrev": 8, "AnalogValue": 12}},
+    "ImGuiStoragePair": {"size": 16, "align": 8, "fields": {"key": 0, "val_i": 8, "val_p": 8}},
+    "ImGuiPayload": {"size": 64, "align": 8, "fields": {"Data": 0, "DataSize": 8, "DataType": 24, "Preview": 57, "Delivery": 58}},
+    "ImGuiStyle": {"size": 1388, "align": 4, "fields": {"FontSizeBase": 0, "Colors": 344, "DockingNodeHasCloseButton": 308, "AntiAliasedLines": 332}},
+    "ImGuiIO": {"size": 3088, "align": 8, "fields": {"ConfigFlags": 0, "IniFilename": 32, "Fonts": 56, "WantCaptureMouse": 200, "MousePos": 248, "InputQueueCharacters": 3064}},
+    "ImDrawData": {"size": 80, "align": 8, "fields": {"Valid": 0, "TotalIdxCount": 8, "TotalVtxCount": 12, "CmdLists": 16, "DisplayPos": 32, "DisplaySize": 40, "FramebufferScale": 48, "Textures": 64}},
+    "ImDrawList": {"size": 248, "align": 8, "fields": {"CmdBuffer": 0, "IdxBuffer": 16, "VtxBuffer": 32}},
+    "ImTextureData": {"size": 96, "align": 8, "fields": {"Status": 4, "TexID": 24, "Format": 32, "Width": 36, "Height": 40, "BytesPerPixel": 44, "Pixels": 48, "UpdateRect": 64, "Updates": 72, "UnusedFrames": 88, "WantDestroyNextFrame": 95}}
+  }
+}
