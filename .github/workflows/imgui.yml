@@ -1,4 +1,4 @@
-name: Build ImGui
+name: Build packages
 
 on:
   workflow_dispatch:
@@ -6,34 +6,40 @@ on:
     branches: [main]
     paths:
       - "imgui/**"
+      - "freetype/**"
       - "Brutal.ImGui/**"
       - "Brutal.ImGui.Backends/**"
       - "Brutal.ImGui.FreeType/**"
       - "Brutal.ImPlot/**"
+      - "Brutal.ImGuizmo/**"
+      - "Brutal.ImNodes/**"
       - ".github/workflows/imgui.yml"
   pull_request:
     paths:
       - "imgui/**"
+      - "freetype/**"
       - "Brutal.ImGui/**"
       - "Brutal.ImGui.Backends/**"
       - "Brutal.ImGui.FreeType/**"
       - "Brutal.ImPlot/**"
+      - "Brutal.ImGuizmo/**"
+      - "Brutal.ImNodes/**"
       - ".github/workflows/imgui.yml"
 
 permissions:
   contents: write
 
-# One Dear ImGui (docking, pinned in imgui/external/imgui/IMGUI_PIN.txt) built for
-# win-x64, linux-x64, osx-x64, osx-arm64, and browser-wasm. Every target compiles
-# the same core sources with the same imconfig. Desktop builds also compile
-# FreeType (freetype/FREETYPE_PIN.txt, VER-2-13-3) and ImPlot v0.17 into that
-# library. browser-wasm omits both. C# calls the C API in imbindings_api.h,
-# which passes only pointers, ints, floats, and bytes, so wasm32 and 64-bit desktop
-# share one binding.
+# One run stamps every package with the same UTC date (YYYY.M.D).
+#
+# Dear ImGui (docking, pinned in imgui/external/imgui/IMGUI_PIN.txt) is built for
+# win-x64, linux-x64, osx-x64, osx-arm64, and browser-wasm. Desktop builds also
+# compile FreeType (freetype/FREETYPE_PIN.txt, VER-2-13-3) and ImPlot v0.17 into
+# that library. browser-wasm omits both. The same run builds the standalone
+# FreeType libraries and packs ImGui, Backends, FreeType, ImPlot, ImGuizmo, and
+# ImNodes.
 #
 # browser-wasm is wasm32, produced with the emsdk version pinned below.
-# Link that archive with a .NET browser-wasm SDK that uses a compatible emscripten.
-# A run dispatched from a v* tag also publishes the combined package.
+# A run dispatched from a v* tag publishes the combined package.
 
 jobs:
   build:
@@ -131,20 +137,102 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  freetype:
+    name: freetype ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            generator: vs
+          - rid: linux-x64
+            os: ubuntu-latest
+            generator: ninja
+          - rid: osx-arm64
+            os: macos-latest
+            generator: ninja
+          - rid: osx-x64
+            os: macos-latest
+            generator: ninja
+            extra: -DCMAKE_OSX_ARCHITECTURES=x86_64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure, build, and install
+        working-directory: freetype
+        shell: bash
+        run: |
+          set -euo pipefail
+          extra="${{ matrix.extra }}"
+          case "${{ matrix.generator }}" in
+            ninja)
+              cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFREETYPE_RID="${{ matrix.rid }}" ${extra}
+              ;;
+            vs)
+              cmake -S . -B build -A x64 -DFREETYPE_RID="${{ matrix.rid }}"
+              ;;
+          esac
+          cmake --install build --config Release --prefix dist
+
+      - name: Upload install tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: freetype-${{ matrix.rid }}
+          path: freetype/dist
+          if-no-files-found: error
+          retention-days: 3
+
   release:
     name: Package combined natives
-    needs: build
+    needs: [build, freetype]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download RID artifacts
+      - name: Download ImGui RID artifacts
         uses: actions/download-artifact@v4
         with:
           pattern: native-*
           path: artifacts
           merge-multiple: false
+
+      - name: Download FreeType RID artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: freetype-*
+          path: freetype-artifacts
+          merge-multiple: false
+
+      - name: Stage FreeType
+        run: |
+          set -euo pipefail
+          stage="freetype-stage"
+          rm -rf "$stage"
+          mkdir -p "$stage/native" "$stage/include"
+          copied_include=0
+          for rid in win-x64 linux-x64 osx-x64 osx-arm64; do
+            root="freetype-artifacts/freetype-${rid}"
+            if [[ ! -d "$root/native/$rid" ]]; then
+              echo "missing native library for ${rid}" >&2
+              exit 1
+            fi
+            mkdir -p "$stage/native/$rid"
+            cp -a "$root/native/$rid/." "$stage/native/$rid/"
+            if [[ "$copied_include" -eq 0 && -d "$root/include" ]]; then
+              cp -a "$root/include/." "$stage/include/"
+              copied_include=1
+            fi
+          done
+          if [[ ! -f "$stage/include/ft2build.h" && ! -f "$stage/include/freetype2/ft2build.h" ]]; then
+            echo "FreeType headers were not installed" >&2
+            find freetype-artifacts -maxdepth 3 -type d -print >&2
+            exit 1
+          fi
 
       - name: Stage package
         id: version
@@ -169,7 +257,13 @@ jobs:
             -p:NuspecBasePath="${GITHUB_WORKSPACE}/stage" \
             -p:BrutalImGuiDll="${GITHUB_WORKSPACE}/Brutal.ImGui/bin/Release/net10.0/Brutal.ImGui.dll" \
             -o nupkg
-          for proj in Brutal.ImGui.Backends/Backends.csproj Brutal.ImGui.FreeType/Brutal.ImGui.FreeType.csproj Brutal.ImPlot/Brutal.ImPlot.csproj; do
+          for proj in \
+            Brutal.ImGui.Backends/Backends.csproj \
+            Brutal.ImGui.FreeType/Brutal.ImGui.FreeType.csproj \
+            Brutal.ImPlot/Brutal.ImPlot.csproj \
+            Brutal.ImGuizmo/Brutal.ImGuizmo/Brutal.ImGuizmo.csproj \
+            Brutal.ImNodes/Brutal.ImNodes/Brutal.ImNodes.csproj
+          do
             dotnet pack "$proj" -c Release -p:PackageVersion="${PACKAGE_VERSION}" -o nupkg
           done
           python3 - <<'PY'
@@ -182,6 +276,7 @@ jobs:
               "native/osx-arm64/libimgui.a",
               "native/browser-wasm/libimgui.a",
               "buildTransitive/LiteboxNZ.Brutal.ImGui.targets",
+              "buildTransitive/LiteboxNZ.Brutal.ImGui.Ahwoo.targets",
           )
           nupkgs = sorted(pathlib.Path("nupkg").glob("*.nupkg"))
           imgui_packages = [
@@ -192,7 +287,13 @@ jobs:
           ]
           if len(imgui_packages) != 1:
               raise SystemExit(f"expected one LiteboxNZ.Brutal.ImGui package, found {imgui_packages}")
-          companions = ("LiteboxNZ.Brutal.ImGui.Backends.", "LiteboxNZ.Brutal.ImGui.FreeType.", "LiteboxNZ.Brutal.ImPlot.")
+          companions = (
+              "LiteboxNZ.Brutal.ImGui.Backends.",
+              "LiteboxNZ.Brutal.ImGui.FreeType.",
+              "LiteboxNZ.Brutal.ImPlot.",
+              "LiteboxNZ.Brutal.ImGuizmo.",
+              "LiteboxNZ.Brutal.ImNodes.",
+          )
           missing_packages = [
               prefix for prefix in companions
               if not any(path.name.startswith(prefix) for path in nupkgs)
@@ -204,14 +305,17 @@ jobs:
           missing = [path for path in required if path not in names]
           if missing:
               raise SystemExit("package is missing: " + ", ".join(missing))
-          root = pathlib.Path("stage")
-          zip_path = pathlib.Path("nupkg") / "Brutal.ImGui-native.zip"
-          with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
-              for path in sorted(root.rglob("*")):
-                  if path.is_file():
-                      archive.write(path, path.relative_to(root).as_posix())
+          def write_tree(root, archive_path):
+              with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
+                  for path in sorted(root.rglob("*")):
+                      if path.is_file():
+                          archive.write(path, path.relative_to(root).as_posix())
+          write_tree(pathlib.Path("stage"), pathlib.Path("nupkg") / "Brutal.ImGui-native.zip")
+          write_tree(pathlib.Path("freetype-stage"), pathlib.Path("nupkg") / "Brutal.FreeType-native.zip")
           lines = []
-          for path in [zip_path, *nupkgs]:
+          for path in sorted(pathlib.Path("nupkg").iterdir()):
+              if path.name == "SHA256SUMS" or not path.is_file():
+                  continue
               lines.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}")
           pathlib.Path("nupkg/SHA256SUMS").write_text("\n".join(lines) + "\n")
           PY
@@ -219,7 +323,7 @@ jobs:
       - name: Upload combined package
         uses: actions/upload-artifact@v4
         with:
-          name: LiteboxNZ.Brutal.ImGui-${{ steps.version.outputs.version }}
+          name: LiteboxNZ.Brutal-${{ steps.version.outputs.version }}
           path: nupkg
           if-no-files-found: error
           retention-days: 3

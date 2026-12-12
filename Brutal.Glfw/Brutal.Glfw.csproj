@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PackageVersion">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Brutal.Glfw</AssemblyName>
@@ -7,7 +7,10 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Brutal.GlfwApi</RootNamespace>
     <IsPackable>true</IsPackable>
+    <!-- PackageVersion stays local so a combined pack's -p:PackageVersion does not
+         republish GLFW under that day's stamp. -->
     <Version>2026.12.11</Version>
+    <PackageVersion>2026.12.11</PackageVersion>
     <!-- Ahwoo.Brutal.ImGui.Backends is compiled against Brutal.Glfw 1.0.0.0. This project
          keeps that assembly version so the browser fork can stand in for the desktop package. -->
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
