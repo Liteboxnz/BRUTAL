@@ -131,6 +131,85 @@ uint64_t igFontAtlas_GetTexID(void* atlas);
 int igDrawVert_Stride(void);
 int igDrawIdx_Stride(void);
 
+// Fonts. Glyph ranges are a zero-terminated list of inclusive pairs, as uint32
+// code points. The library copies them. A null range list uses ImGui's default.
+void igFontAtlas_SetFontLoader(void* atlas, const void* font_loader);
+void* igFontAtlas_AddFontDefault(void* atlas);
+void* igFontAtlas_AddFontFromFileTTF(void* atlas, const char* filename, float size_pixels, const uint32_t* glyph_ranges);
+
+// Docking builder. Node ids are ImGuiID. Split writes the two child ids.
+unsigned int igGetID(const char* str_id);
+void igDockSpace(unsigned int dockspace_id, float width, float height, int flags);
+void igDockBuilder_RemoveNode(unsigned int node_id);
+unsigned int igDockBuilder_AddNode(unsigned int node_id, int flags);
+void igDockBuilder_SetNodeSize(unsigned int node_id, float width, float height);
+unsigned int igDockBuilder_SplitNode(unsigned int node_id, int split_dir, float size_ratio, unsigned int* out_id_at_dir, unsigned int* out_id_opposite);
+void igDockBuilder_DockWindow(const char* window_name, unsigned int node_id);
+void igDockBuilder_Finish(unsigned int node_id);
+
+void* igGetWindowDrawList(void);
+void igGetContentRegionAvail(float* x, float* y);
+void igGetCursorScreenPos(float* x, float* y);
+void* igGetMainViewport(void);
+void igViewport_GetPos(void* viewport, float* x, float* y);
+void igViewport_GetSize(void* viewport, float* x, float* y);
+void igViewport_GetWorkPos(void* viewport, float* x, float* y);
+void igViewport_GetWorkSize(void* viewport, float* x, float* y);
+unsigned int igViewport_GetID(void* viewport);
+int igViewport_GetFlags(void* viewport);
+void* igViewport_GetDrawData(void* viewport);
+
+void igIo_SetBackendRendererName(void* io, const char* name);
+void igIo_SetBackendPlatformName(void* io, const char* name);
+void igIo_SetBackendRendererUserData(void* io, void* data);
+void* igIo_GetBackendRendererUserData(void* io);
+void igIo_SetBackendPlatformUserData(void* io, void* data);
+void* igIo_GetBackendPlatformUserData(void* io);
+void igIo_AddMouseViewportEvent(void* io, unsigned int id);
+float igIo_GetMouseWheel(void* io);
+void igIo_GetMouseDelta(void* io, float* x, float* y);
+
+int igGetMouseCursor(void);
+int igGetFrameCount(void);
+void igDestroyPlatformWindows(void);
+// fn is void (*)(void* viewport). ImGui calls it with the viewport pointer.
+void igPlatformIO_SetRendererRenderWindow(void* fn);
+
+int igTexture_GetUpdateCount(void* tex);
+void igTexture_GetUpdate(void* tex, int index, int* x, int* y, int* w, int* h);
+void* igTexture_GetPixelsAt(void* tex, int x, int y);
+int igTexture_GetRefCount(void* tex);
+
+void igDrawList_AddLine(void* draw_list, float x1, float y1, float x2, float y2, unsigned int color, float thickness);
+void igDrawList_AddRect(void* draw_list, float x1, float y1, float x2, float y2, unsigned int color, float rounding, int flags, float thickness);
+void igDrawList_AddRectFilled(void* draw_list, float x1, float y1, float x2, float y2, unsigned int color, float rounding, int flags);
+void igDrawList_AddText(void* draw_list, float x, float y, unsigned int color, const char* text, const char* text_end);
+void igDrawList_AddCircle(void* draw_list, float x, float y, float radius, unsigned int color, int segments, float thickness);
+void igDrawList_AddCircleFilled(void* draw_list, float x, float y, float radius, unsigned int color, int segments);
+void igDrawList_AddTriangleFilled(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, unsigned int color);
+void igDrawList_AddPolyline(void* draw_list, const float* points, int point_count, unsigned int color, int flags, float thickness);
+void igDrawList_AddConvexPolyFilled(void* draw_list, const float* points, int point_count, unsigned int color);
+void igDrawList_AddImage(void* draw_list, uint64_t tex_id, float x1, float y1, float x2, float y2, float uv0_x, float uv0_y, float uv1_x, float uv1_y, unsigned int color);
+void igDrawList_PushClipRect(void* draw_list, float x1, float y1, float x2, float y2, int intersect);
+void igDrawList_PopClipRect(void* draw_list);
+void igDrawList_PathArcTo(void* draw_list, float x, float y, float radius, float a_min, float a_max, int segments);
+void igDrawList_PathStroke(void* draw_list, unsigned int color, int flags, float thickness);
+void igDrawList_ChannelsSplit(void* draw_list, int count);
+void igDrawList_ChannelsSetCurrent(void* draw_list, int channel);
+void igDrawList_ChannelsMerge(void* draw_list);
+
+// Desktop exports. browser-wasm does not link these; the FreeType and ImPlot
+// assemblies are the only callers, and the web target does not reference them.
+void* igFreeType_GetFontLoader(void);
+void* ipCreateContext(void);
+void ipDestroyContext(void* ctx);
+void ipSetImGuiContext(void* ctx);
+uint8_t ipBeginPlot(const char* title, float width, float height, int flags);
+void ipEndPlot(void);
+void ipSetupAxis(int axis, const char* label, int flags);
+void ipSetupAxisLimits(int axis, double v_min, double v_max, int cond);
+void ipPlotLine(const char* label, const float* values, int count, double xscale, double xstart, int flags, int offset);
+
 #ifdef __cplusplus
 }
 #endif

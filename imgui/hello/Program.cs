@@ -1,4 +1,5 @@
-﻿using Brutal.ImGuiApi;
+﻿using System.Runtime.InteropServices;
+using Brutal.ImGuiApi;
 
 // Headless frame, same calls a desktop or browser-wasm host would make.
 // There is no window: DisplaySize tells Dear ImGui how big the screen is.
@@ -70,9 +71,31 @@ try
         return 1;
     if (io.Fonts.IsNull)
         return 1;
+    if (DesktopNative.FreeTypeLoader() == 0)
+        return 1;
+    var plot = DesktopNative.PlotCreate();
+    if (plot == 0)
+        return 1;
+    DesktopNative.PlotSetImGui(context);
+    DesktopNative.PlotDestroy(plot);
     return 0;
 }
 finally
 {
     ImGui.DestroyContext(context);
+}
+
+static partial class DesktopNative
+{
+    [LibraryImport("imgui", EntryPoint = "igFreeType_GetFontLoader")]
+    internal static partial nint FreeTypeLoader();
+
+    [LibraryImport("imgui", EntryPoint = "ipCreateContext")]
+    internal static partial nint PlotCreate();
+
+    [LibraryImport("imgui", EntryPoint = "ipDestroyContext")]
+    internal static partial void PlotDestroy(nint context);
+
+    [LibraryImport("imgui", EntryPoint = "ipSetImGuiContext")]
+    internal static partial void PlotSetImGui(nint context);
 }

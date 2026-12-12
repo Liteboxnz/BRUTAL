@@ -1,0 +1,36 @@
+<Project>
+  <!--
+    Litebox and Ahwoo both produce Brutal.ImGui.dll (and the backend, FreeType, and
+    ImPlot assemblies). Drop Ahwoo's copies so a transitive reference from ImGuizmo
+    or ImNodes cannot put the other Brutal.ImGui.dll back on the compile or copy-local set.
+    Ahwoo.BRUTAL.FreeType itself is left in place: that is the FreeType library, not the ImGui loader.
+  -->
+  <ItemGroup>
+    <PackageReference Update="Ahwoo.BRUTAL.ImGui" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.ImGui" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.BRUTAL.ImGui.Native" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.ImGui.Native" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.BRUTAL.ImGui.Backends" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.ImGui.Backends" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.BRUTAL.ImGui.FreeType" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.ImGui.FreeType" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.BRUTAL.ImGui.FreeType.Native" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.ImGui.FreeType.Native" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.BRUTAL.ImPlot" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.ImPlot" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.BRUTAL.ImPlot.Native" ExcludeAssets="all" />
+    <PackageReference Update="Ahwoo.Brutal.ImPlot.Native" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <Target Name="DropOfficialAhwooImGui"
+          AfterTargets="ResolvePackageAssets;ResolveLockFileReferences;ResolveAssemblyReferences"
+          BeforeTargets="FindReferenceAssembliesForReferences;GenerateBuildDependencyFile;CopyFilesToOutputDirectory">
+    <ItemGroup>
+      <ReferencePath Remove="@(ReferencePath)" Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.imgui')) Or $([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.implot'))" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.imgui')) Or $([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.implot'))" />
+      <ReferenceDependencyPaths Remove="@(ReferenceDependencyPaths)" Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.imgui')) Or $([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.implot'))" />
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.imgui')) Or $([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.implot'))" />
+      <ResolvedCompileFileDefinitions Remove="@(ResolvedCompileFileDefinitions)" Condition="$([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.imgui')) Or $([System.String]::Copy('%(Identity)').ToLowerInvariant().Contains('ahwoo.brutal.implot'))" />
+    </ItemGroup>
+  </Target>
+</Project>

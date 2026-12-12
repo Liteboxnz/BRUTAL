@@ -24,6 +24,7 @@ public enum ImGuiBackendFlags
     RendererHasTextures = 1 << 4,
     RendererHasViewports = 1 << 10,
     PlatformHasViewports = 1 << 11,
+    HasMouseHoveredViewport = 1 << 12,
 }
 
 [Flags]
@@ -270,6 +271,37 @@ public enum ImGuiKey
     AppBack,
     AppForward,
     Oem102,
+}
+
+public enum ImGuiDir
+{
+    None = -1,
+    Left = 0,
+    Right = 1,
+    Up = 2,
+    Down = 3,
+}
+
+[Flags]
+public enum ImGuiDockNodeFlags
+{
+    None = 0,
+    DockSpace = 1 << 10,
+}
+
+[Flags]
+public enum ImGuiViewportFlags
+{
+    None = 0,
+    NoRendererClear = 1 << 8,
+}
+
+[Flags]
+public enum ImDrawFlags
+{
+    None = 0,
+    Closed = 1 << 9,
+    RoundCornersAll = 1 << 4 | 1 << 5 | 1 << 6 | 1 << 7,
 }
 
 public static class ImGuiMod

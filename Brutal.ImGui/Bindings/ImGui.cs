@@ -178,6 +178,69 @@ public static class ImGui
 
     public static ImTextureData GetPlatformTexture(int index) => new(Native.PlatformIoGetTexture(index));
 
+    public static unsafe uint GetID(ReadOnlySpan<byte> strId)
+    {
+        var buffer = stackalloc byte[strId.Length + 1];
+        Utf8.Terminate(strId, new Span<byte>(buffer, strId.Length + 1));
+        return Native.GetId((nint)buffer);
+    }
+
+    public static void DockSpace(uint dockspaceId, Vec2 size = default, ImGuiDockNodeFlags flags = ImGuiDockNodeFlags.None) =>
+        Native.DockSpace(dockspaceId, size.X, size.Y, (int)flags);
+
+    public static ImDrawList GetWindowDrawList() => new(Native.GetWindowDrawList());
+
+    public static Vec2 GetContentRegionAvail()
+    {
+        Native.GetContentRegionAvail(out var x, out var y);
+        return new Vec2(x, y);
+    }
+
+    public static Vec2 GetCursorScreenPos()
+    {
+        Native.GetCursorScreenPos(out var x, out var y);
+        return new Vec2(x, y);
+    }
+
+    public static ImGuiViewport GetMainViewport() => new(Native.GetMainViewport());
+
+    public static int GetMouseCursor() => Native.GetMouseCursor();
+
+    public static int GetFrameCount() => Native.GetFrameCount();
+
+    public static void DestroyPlatformWindows() => Native.DestroyPlatformWindows();
+
+    public static void SetRendererRenderWindow(nint function) => Native.PlatformIoSetRendererRenderWindow(function);
+
+    public static class Internal
+    {
+        public static void DockBuilderRemoveNode(uint nodeId) => Native.DockBuilderRemoveNode(nodeId);
+
+        public static uint DockBuilderAddNode(uint nodeId, ImGuiDockNodeFlags flags = ImGuiDockNodeFlags.None) =>
+            Native.DockBuilderAddNode(nodeId, (int)flags);
+
+        public static void DockBuilderSetNodeSize(uint nodeId, Vec2 size) =>
+            Native.DockBuilderSetNodeSize(nodeId, size.X, size.Y);
+
+        public static uint DockBuilderSplitNode(uint nodeId, ImGuiDir direction, float sizeRatio, out uint idAtDir, out uint idOpposite) =>
+            Native.DockBuilderSplitNode(nodeId, (int)direction, sizeRatio, out idAtDir, out idOpposite);
+
+        public static unsafe void DockBuilderDockWindow(ReadOnlySpan<byte> windowName, uint nodeId)
+        {
+            var buffer = stackalloc byte[windowName.Length + 1];
+            Utf8.Terminate(windowName, new Span<byte>(buffer, windowName.Length + 1));
+            Native.DockBuilderDockWindow((nint)buffer, nodeId);
+        }
+
+        public static void DockBuilderDockWindow(string windowName, uint nodeId)
+        {
+            var bytes = Encoding.UTF8.GetBytes(windowName);
+            DockBuilderDockWindow(bytes, nodeId);
+        }
+
+        public static void DockBuilderFinish(uint nodeId) => Native.DockBuilderFinish(nodeId);
+    }
+
     internal static unsafe string FromUtf8(nint pointer)
     {
         var start = (byte*)pointer;

@@ -1,0 +1,458 @@
+#include "imbindings_api.h"
+
+#include "imgui.h"
+#include "imgui_internal.h"
+
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace
+{
+
+std::unordered_map<ImGuiIO*, std::string> g_renderer_names;
+std::unordered_map<ImGuiIO*, std::string> g_platform_names;
+std::vector<std::vector<ImWchar>> g_glyph_ranges;
+
+using ViewportRenderFn = void (*)(void*);
+ViewportRenderFn g_render_window = nullptr;
+
+ImFontAtlas* atlas_of(void* atlas)
+{
+    return static_cast<ImFontAtlas*>(atlas);
+}
+
+ImDrawList* list_of(void* draw_list)
+{
+    return static_cast<ImDrawList*>(draw_list);
+}
+
+ImTextureData* texture_of(void* tex)
+{
+    return static_cast<ImTextureData*>(tex);
+}
+
+ImGuiViewport* viewport_of(void* viewport)
+{
+    return static_cast<ImGuiViewport*>(viewport);
+}
+
+void write_vec2(const ImVec2& value, float* x, float* y)
+{
+    if (x)
+        *x = value.x;
+    if (y)
+        *y = value.y;
+}
+
+const ImWchar* copy_ranges(const uint32_t* ranges)
+{
+    if (ranges == nullptr)
+        return nullptr;
+    std::vector<ImWchar> copied;
+    const uint32_t* cursor = ranges;
+    while (*cursor != 0)
+    {
+        copied.push_back(static_cast<ImWchar>(cursor[0]));
+        copied.push_back(static_cast<ImWchar>(cursor[1]));
+        cursor += 2;
+    }
+    copied.push_back(0);
+    g_glyph_ranges.push_back(std::move(copied));
+    return g_glyph_ranges.back().data();
+}
+
+void set_owned_name(std::unordered_map<ImGuiIO*, std::string>& store, ImGuiIO* io, const char* name, const char*& slot)
+{
+    if (io == nullptr)
+        return;
+    if (name == nullptr)
+    {
+        store.erase(io);
+        slot = nullptr;
+        return;
+    }
+    std::string& stored = store[io];
+    stored.assign(name);
+    slot = stored.c_str();
+}
+
+void render_window_thunk(ImGuiViewport* viewport, void*)
+{
+    if (g_render_window != nullptr && viewport != nullptr)
+        g_render_window(viewport);
+}
+
+} // namespace
+
+void igFontAtlas_SetFontLoader(void* atlas, const void* font_loader)
+{
+    ImFontAtlas* fonts = atlas_of(atlas);
+    if (fonts == nullptr)
+        return;
+    fonts->SetFontLoader(static_cast<const ImFontLoader*>(font_loader));
+}
+
+void* igFontAtlas_AddFontDefault(void* atlas)
+{
+    ImFontAtlas* fonts = atlas_of(atlas);
+    return fonts ? fonts->AddFontDefault() : nullptr;
+}
+
+void* igFontAtlas_AddFontFromFileTTF(void* atlas, const char* filename, float size_pixels, const uint32_t* glyph_ranges)
+{
+    ImFontAtlas* fonts = atlas_of(atlas);
+    if (fonts == nullptr || filename == nullptr)
+        return nullptr;
+    return fonts->AddFontFromFileTTF(filename, size_pixels, nullptr, copy_ranges(glyph_ranges));
+}
+
+unsigned int igGetID(const char* str_id)
+{
+    return ImGui::GetID(str_id);
+}
+
+void igDockSpace(unsigned int dockspace_id, float width, float height, int flags)
+{
+    ImGui::DockSpace(dockspace_id, ImVec2(width, height), flags);
+}
+
+void igDockBuilder_RemoveNode(unsigned int node_id)
+{
+    ImGui::DockBuilderRemoveNode(node_id);
+}
+
+unsigned int igDockBuilder_AddNode(unsigned int node_id, int flags)
+{
+    return ImGui::DockBuilderAddNode(node_id, flags);
+}
+
+void igDockBuilder_SetNodeSize(unsigned int node_id, float width, float height)
+{
+    ImGui::DockBuilderSetNodeSize(node_id, ImVec2(width, height));
+}
+
+unsigned int igDockBuilder_SplitNode(unsigned int node_id, int split_dir, float size_ratio, unsigned int* out_id_at_dir, unsigned int* out_id_opposite)
+{
+    ImGuiID at_dir = 0;
+    ImGuiID opposite = 0;
+    const ImGuiID parent = ImGui::DockBuilderSplitNode(node_id, static_cast<ImGuiDir>(split_dir), size_ratio, &at_dir, &opposite);
+    if (out_id_at_dir)
+        *out_id_at_dir = at_dir;
+    if (out_id_opposite)
+        *out_id_opposite = opposite;
+    return parent;
+}
+
+void igDockBuilder_DockWindow(const char* window_name, unsigned int node_id)
+{
+    ImGui::DockBuilderDockWindow(window_name, node_id);
+}
+
+void igDockBuilder_Finish(unsigned int node_id)
+{
+    ImGui::DockBuilderFinish(node_id);
+}
+
+void* igGetWindowDrawList(void)
+{
+    return ImGui::GetWindowDrawList();
+}
+
+void igGetContentRegionAvail(float* x, float* y)
+{
+    write_vec2(ImGui::GetContentRegionAvail(), x, y);
+}
+
+void igGetCursorScreenPos(float* x, float* y)
+{
+    write_vec2(ImGui::GetCursorScreenPos(), x, y);
+}
+
+void* igGetMainViewport(void)
+{
+    return ImGui::GetMainViewport();
+}
+
+void igViewport_GetPos(void* viewport, float* x, float* y)
+{
+    const ImGuiViewport* view = viewport_of(viewport);
+    write_vec2(view ? view->Pos : ImVec2(0.0f, 0.0f), x, y);
+}
+
+void igViewport_GetSize(void* viewport, float* x, float* y)
+{
+    const ImGuiViewport* view = viewport_of(viewport);
+    write_vec2(view ? view->Size : ImVec2(0.0f, 0.0f), x, y);
+}
+
+void igViewport_GetWorkPos(void* viewport, float* x, float* y)
+{
+    const ImGuiViewport* view = viewport_of(viewport);
+    write_vec2(view ? view->WorkPos : ImVec2(0.0f, 0.0f), x, y);
+}
+
+void igViewport_GetWorkSize(void* viewport, float* x, float* y)
+{
+    const ImGuiViewport* view = viewport_of(viewport);
+    write_vec2(view ? view->WorkSize : ImVec2(0.0f, 0.0f), x, y);
+}
+
+unsigned int igViewport_GetID(void* viewport)
+{
+    const ImGuiViewport* view = viewport_of(viewport);
+    return view ? view->ID : 0;
+}
+
+int igViewport_GetFlags(void* viewport)
+{
+    const ImGuiViewport* view = viewport_of(viewport);
+    return view ? view->Flags : 0;
+}
+
+void* igViewport_GetDrawData(void* viewport)
+{
+    const ImGuiViewport* view = viewport_of(viewport);
+    return view ? view->DrawData : nullptr;
+}
+
+void igIo_SetBackendRendererName(void* io, const char* name)
+{
+    ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    if (pointer == nullptr)
+        return;
+    set_owned_name(g_renderer_names, pointer, name, pointer->BackendRendererName);
+}
+
+void igIo_SetBackendPlatformName(void* io, const char* name)
+{
+    ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    if (pointer == nullptr)
+        return;
+    set_owned_name(g_platform_names, pointer, name, pointer->BackendPlatformName);
+}
+
+void igIo_SetBackendRendererUserData(void* io, void* data)
+{
+    ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    if (pointer)
+        pointer->BackendRendererUserData = data;
+}
+
+void* igIo_GetBackendRendererUserData(void* io)
+{
+    const ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    return pointer ? pointer->BackendRendererUserData : nullptr;
+}
+
+void igIo_SetBackendPlatformUserData(void* io, void* data)
+{
+    ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    if (pointer)
+        pointer->BackendPlatformUserData = data;
+}
+
+void* igIo_GetBackendPlatformUserData(void* io)
+{
+    const ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    return pointer ? pointer->BackendPlatformUserData : nullptr;
+}
+
+void igIo_AddMouseViewportEvent(void* io, unsigned int id)
+{
+    ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    if (pointer)
+        pointer->AddMouseViewportEvent(id);
+}
+
+float igIo_GetMouseWheel(void* io)
+{
+    const ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    return pointer ? pointer->MouseWheel : 0.0f;
+}
+
+void igIo_GetMouseDelta(void* io, float* x, float* y)
+{
+    const ImGuiIO* pointer = static_cast<ImGuiIO*>(io);
+    write_vec2(pointer ? pointer->MouseDelta : ImVec2(0.0f, 0.0f), x, y);
+}
+
+int igGetMouseCursor(void)
+{
+    return ImGui::GetMouseCursor();
+}
+
+int igGetFrameCount(void)
+{
+    return ImGui::GetFrameCount();
+}
+
+void igDestroyPlatformWindows(void)
+{
+    ImGui::DestroyPlatformWindows();
+}
+
+void igPlatformIO_SetRendererRenderWindow(void* fn)
+{
+    g_render_window = reinterpret_cast<ViewportRenderFn>(fn);
+    ImGui::GetPlatformIO().Renderer_RenderWindow = fn ? render_window_thunk : nullptr;
+}
+
+int igTexture_GetUpdateCount(void* tex)
+{
+    const ImTextureData* texture = texture_of(tex);
+    return texture ? texture->Updates.Size : 0;
+}
+
+void igTexture_GetUpdate(void* tex, int index, int* x, int* y, int* w, int* h)
+{
+    const ImTextureData* texture = texture_of(tex);
+    const ImTextureRect rect = (texture && index >= 0 && index < texture->Updates.Size) ? texture->Updates[index] : ImTextureRect();
+    if (x)
+        *x = rect.x;
+    if (y)
+        *y = rect.y;
+    if (w)
+        *w = rect.w;
+    if (h)
+        *h = rect.h;
+}
+
+void* igTexture_GetPixelsAt(void* tex, int x, int y)
+{
+    ImTextureData* texture = texture_of(tex);
+    return texture ? texture->GetPixelsAt(x, y) : nullptr;
+}
+
+int igTexture_GetRefCount(void* tex)
+{
+    const ImTextureData* texture = texture_of(tex);
+    return texture ? texture->RefCount : 0;
+}
+
+void igDrawList_AddLine(void* draw_list, float x1, float y1, float x2, float y2, unsigned int color, float thickness)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddLine(ImVec2(x1, y1), ImVec2(x2, y2), color, thickness);
+}
+
+void igDrawList_AddRect(void* draw_list, float x1, float y1, float x2, float y2, unsigned int color, float rounding, int flags, float thickness)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddRect(ImVec2(x1, y1), ImVec2(x2, y2), color, rounding, flags, thickness);
+}
+
+void igDrawList_AddRectFilled(void* draw_list, float x1, float y1, float x2, float y2, unsigned int color, float rounding, int flags)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddRectFilled(ImVec2(x1, y1), ImVec2(x2, y2), color, rounding, flags);
+}
+
+void igDrawList_AddText(void* draw_list, float x, float y, unsigned int color, const char* text, const char* text_end)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list && text)
+        list->AddText(ImVec2(x, y), color, text, text_end);
+}
+
+void igDrawList_AddCircle(void* draw_list, float x, float y, float radius, unsigned int color, int segments, float thickness)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddCircle(ImVec2(x, y), radius, color, segments, thickness);
+}
+
+void igDrawList_AddCircleFilled(void* draw_list, float x, float y, float radius, unsigned int color, int segments)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddCircleFilled(ImVec2(x, y), radius, color, segments);
+}
+
+void igDrawList_AddTriangleFilled(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, unsigned int color)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddTriangleFilled(ImVec2(ax, ay), ImVec2(bx, by), ImVec2(cx, cy), color);
+}
+
+void igDrawList_AddPolyline(void* draw_list, const float* points, int point_count, unsigned int color, int flags, float thickness)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list == nullptr || points == nullptr || point_count <= 0)
+        return;
+    std::vector<ImVec2> converted(static_cast<size_t>(point_count));
+    for (int i = 0; i < point_count; i++)
+        converted[static_cast<size_t>(i)] = ImVec2(points[i * 2], points[i * 2 + 1]);
+    list->AddPolyline(converted.data(), point_count, color, flags, thickness);
+}
+
+void igDrawList_AddConvexPolyFilled(void* draw_list, const float* points, int point_count, unsigned int color)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list == nullptr || points == nullptr || point_count <= 0)
+        return;
+    std::vector<ImVec2> converted(static_cast<size_t>(point_count));
+    for (int i = 0; i < point_count; i++)
+        converted[static_cast<size_t>(i)] = ImVec2(points[i * 2], points[i * 2 + 1]);
+    list->AddConvexPolyFilled(converted.data(), point_count, color);
+}
+
+void igDrawList_AddImage(void* draw_list, uint64_t tex_id, float x1, float y1, float x2, float y2, float uv0_x, float uv0_y, float uv1_x, float uv1_y, unsigned int color)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddImage(ImTextureRef(static_cast<ImTextureID>(tex_id)), ImVec2(x1, y1), ImVec2(x2, y2), ImVec2(uv0_x, uv0_y), ImVec2(uv1_x, uv1_y), color);
+}
+
+void igDrawList_PushClipRect(void* draw_list, float x1, float y1, float x2, float y2, int intersect)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->PushClipRect(ImVec2(x1, y1), ImVec2(x2, y2), intersect != 0);
+}
+
+void igDrawList_PopClipRect(void* draw_list)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->PopClipRect();
+}
+
+void igDrawList_PathArcTo(void* draw_list, float x, float y, float radius, float a_min, float a_max, int segments)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->PathArcTo(ImVec2(x, y), radius, a_min, a_max, segments);
+}
+
+void igDrawList_PathStroke(void* draw_list, unsigned int color, int flags, float thickness)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->PathStroke(color, flags, thickness);
+}
+
+void igDrawList_ChannelsSplit(void* draw_list, int count)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->ChannelsSplit(count);
+}
+
+void igDrawList_ChannelsSetCurrent(void* draw_list, int channel)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->ChannelsSetCurrent(channel);
+}
+
+void igDrawList_ChannelsMerge(void* draw_list)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->ChannelsMerge();
+}

@@ -7,11 +7,17 @@ on:
     paths:
       - "imgui/**"
       - "Brutal.ImGui/**"
+      - "Brutal.ImGui.Backends/**"
+      - "Brutal.ImGui.FreeType/**"
+      - "Brutal.ImPlot/**"
       - ".github/workflows/imgui.yml"
   pull_request:
     paths:
       - "imgui/**"
       - "Brutal.ImGui/**"
+      - "Brutal.ImGui.Backends/**"
+      - "Brutal.ImGui.FreeType/**"
+      - "Brutal.ImPlot/**"
       - ".github/workflows/imgui.yml"
 
 permissions:
@@ -19,7 +25,9 @@ permissions:
 
 # One Dear ImGui (docking, pinned in imgui/external/imgui/IMGUI_PIN.txt) built for
 # win-x64, linux-x64, osx-x64, osx-arm64, and browser-wasm. Every target compiles
-# the same sources with the same imconfig. C# calls the C API in imbindings_api.h,
+# the same core sources with the same imconfig. Desktop builds also compile
+# FreeType (freetype/FREETYPE_PIN.txt, VER-2-13-3) and ImPlot v0.17 into that
+# library. browser-wasm omits both. C# calls the C API in imbindings_api.h,
 # which passes only pointers, ints, floats, and bytes, so wasm32 and 64-bit desktop
 # share one binding.
 #
@@ -161,6 +169,9 @@ jobs:
             -p:NuspecBasePath="${GITHUB_WORKSPACE}/stage" \
             -p:BrutalImGuiDll="${GITHUB_WORKSPACE}/Brutal.ImGui/bin/Release/net10.0/Brutal.ImGui.dll" \
             -o nupkg
+          for proj in Brutal.ImGui.Backends/Backends.csproj Brutal.ImGui.FreeType/Brutal.ImGui.FreeType.csproj Brutal.ImPlot/Brutal.ImPlot.csproj; do
+            dotnet pack "$proj" -c Release -p:PackageVersion="${PACKAGE_VERSION}" -o nupkg
+          done
           python3 - <<'PY'
           import hashlib, pathlib, zipfile
           required = (

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Brutal.ImGui.FreeType</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>Brutal.ImGuiApi.FreeType</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Version>2026.12.12</Version>
+    <Authors>Liteboxnz</Authors>
+    <PackageId>LiteboxNZ.Brutal.ImGui.FreeType</PackageId>
+    <Description>FreeType font loader for BRUTAL ImGui. The loader is exported by the desktop imgui library. browser-wasm does not include it.</Description>
+    <PackageReadmeFile>PackageReadme.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <RepositoryUrl>https://github.com/Liteboxnz/BRUTAL</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ImGuiFreeType.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Brutal.ImGui\Brutal.ImGui.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.Ahwoo.targets" Pack="true" PackagePath="buildTransitive\" />
+    <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

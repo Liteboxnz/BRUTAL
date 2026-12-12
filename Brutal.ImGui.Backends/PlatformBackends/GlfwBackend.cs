@@ -1,3 +1,5 @@
+// Packed desktop backend: PlatformBackends/GlfwBackend.Handles.cs.
+// This file is the older generated-API port and is not compiled into LiteboxNZ.Brutal.ImGui.Backends.
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;

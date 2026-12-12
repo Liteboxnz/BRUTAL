@@ -109,6 +109,54 @@ public readonly struct ImGuiIO
 
     public void AddFocusEvent(bool focused) => Native.IoAddFocusEvent(_handle, focused ? 1 : 0);
 
+    public void AddMouseViewportEvent(uint viewportId) => Native.IoAddMouseViewportEvent(_handle, viewportId);
+
+    public float MouseWheel => Native.IoGetMouseWheel(_handle);
+
+    public Vec2 MouseDelta
+    {
+        get
+        {
+            Native.IoGetMouseDelta(_handle, out var x, out var y);
+            return new Vec2(x, y);
+        }
+    }
+
+    public nint BackendRendererUserData
+    {
+        get => Native.IoGetBackendRendererUserData(_handle);
+        set => Native.IoSetBackendRendererUserData(_handle, value);
+    }
+
+    public nint BackendPlatformUserData
+    {
+        get => Native.IoGetBackendPlatformUserData(_handle);
+        set => Native.IoSetBackendPlatformUserData(_handle, value);
+    }
+
+    public string? BackendRendererName
+    {
+        set => SetOwnedName(value, Native.IoSetBackendRendererName);
+    }
+
+    public string? BackendPlatformName
+    {
+        set => SetOwnedName(value, Native.IoSetBackendPlatformName);
+    }
+
+    private unsafe void SetOwnedName(string? value, Action<nint, nint> setter)
+    {
+        if (value is null)
+        {
+            setter(_handle, 0);
+            return;
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(value + "\0");
+        fixed (byte* buffer = bytes)
+            setter(_handle, (nint)buffer);
+    }
+
     public void AddKeyEvent(ImGuiKey key, bool down) => AddKeyEvent((int)key, down);
 
     public ImFontAtlas Fonts => new(Native.IoGetFonts(_handle));

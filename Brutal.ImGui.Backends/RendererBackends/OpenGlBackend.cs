@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using Brutal.OpenGlApi;
-using Brutal.Pointers;
 using Brutal.Strings;
 
 namespace Brutal.ImGuiApi.Backends;
@@ -19,14 +19,12 @@ using static OpenGlBackend.Helpers;
 
 public partial class OpenGlBackend : IRendererBackend
 {
-    private static readonly Ptr<byte> Name = "Brutal.ImGuiApi.OpenGlBackend"u8;
-
     public unsafe OpenGlBackend()
     {
         var io = ImGui.GetIO();
 
         io.BackendRendererUserData = (nint)GCHandle.Alloc(this);
-        io.BackendRendererName = Name;
+        io.BackendRendererName = "Brutal.ImGuiApi.OpenGlBackend";
 
         io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset; // We can honor the ImDrawCmd::VtxOffset field, allowing for large meshes.
         io.BackendFlags |= ImGuiBackendFlags.RendererHasTextures; // We can honor ImGuiPlatformIO::Textures[] requests during render.
@@ -63,21 +61,18 @@ public partial class OpenGlBackend : IRendererBackend
 
     public void NewFrame() { }
 
-    public unsafe void RenderDrawData(ImDrawDataPtr drawData)
+    public unsafe void RenderDrawData(ImDrawData drawData)
     {
         var width = (int)(drawData.DisplaySize.X * drawData.FramebufferScale.X);
         var height = (int)(drawData.DisplaySize.Y * drawData.FramebufferScale.Y);
         if (width <= 0 || height <= 0)
             return;
 
-        if (drawData.Textures.IsNotNull())
+        for (var i = 0; i < drawData.TextureCount; i++)
         {
-            for (var i = 0; i < drawData.Textures.Value.Count; i++)
-            {
-                var tex = drawData.Textures.Value[i];
-                if (tex.Status != ImTextureStatus.OK)
-                    UpdateTexture(tex);
-            }
+            var tex = drawData.GetTexture(i);
+            if (tex.Status != ImGuiTextureStatus.Ok)
+                UpdateTexture(tex);
         }
 
         using var backupState = new GlStateBackup();
@@ -90,34 +85,45 @@ public partial class OpenGlBackend : IRendererBackend
         var clipScale = drawData.FramebufferScale; // (1,1) unless using retina display which are often (2,2)
 
         // Render command lists
-        for (var n = 0; n < drawData.CmdListsCount; n++)
+        for (var n = 0; n < drawData.CmdListCount; n++)
         {
-            var drawList = drawData.CmdLists[n];
+            var drawList = drawData.GetCmdList(n);
+            var vertices = drawList.VtxBuffer;
+            var indices = drawList.IdxBuffer;
 
             OpenGl.BufferData(
                 GlBindTarget.ArrayBuffer,
-                new Span<ImDrawVert>(drawList.VtxBuffer.Data, drawList.VtxBuffer.Count),
+                new Span<byte>(vertices.Data.ToPointer(), vertices.SizeInBytes),
                 GlBufferUsage.StreamDraw
             );
 
             OpenGl.BufferData(
                 GlBindTarget.ElementArrayBuffer,
-                new Span<ushort>(drawList.IdxBuffer.Data, drawList.IdxBuffer.Count),
+                new Span<byte>(indices.Data.ToPointer(), indices.SizeInBytes),
                 GlBufferUsage.StreamDraw
             );
 
-            for (var i = 0; i < drawList.CmdBuffer.Count; i++)
+            for (var i = 0; i < drawList.CmdCount; i++)
             {
-                var command = drawList.CmdBuffer[i];
+                var command = drawList.GetCmd(i);
+                if (command.HasUserCallback)
+                {
+                    if (command.IsResetRenderState)
+                        SetupRenderState(drawData, width, height, vertexArrayObject);
+                    else
+                        command.InvokeUserCallback();
+                    continue;
+                }
 
                 // Project scissor/clipping rectangles into framebuffer space
+                var clip = command.ClipRect;
                 var clipMin = new float2(
-                    (command.ClipRect.X - clipOff.X) * clipScale.X,
-                    (command.ClipRect.Y - clipOff.Y) * clipScale.Y
+                    (clip.X - clipOff.X) * clipScale.X,
+                    (clip.Y - clipOff.Y) * clipScale.Y
                 );
                 var clipMax = new float2(
-                    (command.ClipRect.Z - clipOff.X) * clipScale.X,
-                    (command.ClipRect.W - clipOff.Y) * clipScale.Y
+                    (clip.Z - clipOff.X) * clipScale.X,
+                    (clip.W - clipOff.Y) * clipScale.Y
                 );
                 if (clipMax.X <= clipMin.X || clipMax.Y <= clipMin.Y)
                     continue;
@@ -131,7 +137,7 @@ public partial class OpenGlBackend : IRendererBackend
                 );
 
                 // Bind texture, Draw
-                OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, (uint)command.GetTexID().Value);
+                OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, (uint)command.TexID);
                 OpenGl.DrawIndexed(
                     GlTopology.Triangles,
                     GlIndexType.UShort,
@@ -149,7 +155,7 @@ public partial class OpenGlBackend : IRendererBackend
         OpenGl.DeleteVertexArrays([vertexArrayObject]);
     }
 
-    private unsafe void SetupRenderState(ImDrawDataPtr drawData, int width, int height, GlVertexArray vertexArrayObject)
+    private unsafe void SetupRenderState(ImDrawData drawData, int width, int height, GlVertexArray vertexArrayObject)
     {
         OpenGl.Enable(GlCapability.Blend);
         OpenGl.BlendEquation(OpenGl.GL_FUNC_ADD);
@@ -215,7 +221,7 @@ public partial class OpenGlBackend : IRendererBackend
                 2,
                 OpenGl.GL_FLOAT,
                 OpenGl.GL_FALSE,
-                sizeof(ImDrawVert),
+                ImDrawVert.Size,
                 0 // Offset of pos
             )
         );
@@ -225,7 +231,7 @@ public partial class OpenGlBackend : IRendererBackend
                 2,
                 OpenGl.GL_FLOAT,
                 OpenGl.GL_FALSE,
-                sizeof(ImDrawVert),
+                ImDrawVert.Size,
                 8 // Offset of uv
             )
         );
@@ -235,7 +241,7 @@ public partial class OpenGlBackend : IRendererBackend
                 4,
                 OpenGl.GL_UNSIGNED_BYTE,
                 GlScaling.Normalized, // TODO: This is supposed to be true but API seems wrong...
-                sizeof(ImDrawVert),
+                ImDrawVert.Size,
                 16 // Offset of color
             )
         );
@@ -258,20 +264,19 @@ public partial class OpenGlBackend : IRendererBackend
         DestroyDeviceObjects();
     }
 
-    private static unsafe void UpdateTexture(ImTextureDataPtr tex)
+    private static unsafe void UpdateTexture(ImTextureData tex)
     {
-        if (tex.Status is ImTextureStatus.WantCreate or ImTextureStatus.WantUpdates)
+        if (tex.Status is ImGuiTextureStatus.WantCreate or ImGuiTextureStatus.WantUpdates)
         {
             OpenGl.PixelStorei(OpenGl.GL_UNPACK_ROW_LENGTH, 0);
             OpenGl.PixelStorei(OpenGl.GL_UNPACK_ALIGNMENT, 1);
         }
 
-        if (tex.Status is ImTextureStatus.WantCreate)
+        if (tex.Status is ImGuiTextureStatus.WantCreate)
         {
-            // Create and upload new texture to graphics system
-            ImGui.Assert(tex.TexID.Value == 0 && tex.BackendUserData is 0);
-            ImGui.Assert(tex.Format is ImTextureFormat.RGBA32);
-            var pixels = tex.GetPixels();
+            if (tex.Format != ImGuiTextureFormat.Rgba32)
+                throw new InvalidOperationException($"Unsupported ImGui texture format {tex.Format}.");
+            var pixels = tex.Pixels;
 
             // Upload texture to graphics system
             // (Bilinear sampling is required by default. Set 'io.Fonts->Flags |= ImFontAtlasFlags_NoBakedLines' or 'style.AntiAliasedLinesUseTex = false' to allow point/nearest sampling)
@@ -296,41 +301,39 @@ public partial class OpenGlBackend : IRendererBackend
             );
 
             // Store identifiers
-            tex.SetTexID(new ImTextureID((nint)glTextureId.Id));
-            tex.SetStatus(ImTextureStatus.OK);
+            tex.TexID = glTextureId.Id;
+            tex.Status = ImGuiTextureStatus.Ok;
 
             // Restore state
             OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, (uint)lastGlTextureId);
         }
-        else if (tex.Status == ImTextureStatus.WantUpdates)
+        else if (tex.Status == ImGuiTextureStatus.WantUpdates)
         {
-            // Update selected blocks. We only ever write to textures regions which have never been used before!
-            // This backend choose to use tex.Updates[] but you can use tex.UpdateRect to upload a single region.
             var lastGlTextureId = GetIntegerv(OpenGl.GL_TEXTURE_BINDING_2D);
 
-            OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, (uint)tex.TexID.Value);
+            OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, (uint)tex.TexID);
             OpenGl.PixelStorei(OpenGl.GL_UNPACK_ROW_LENGTH, tex.Width);
-            for (var i = 0; i < tex.Updates.Count; i++)
+            for (var i = 0; i < tex.UpdateCount; i++)
             {
-                var r = tex.Updates[i];
+                var region = tex.GetUpdate(i);
                 OpenGl.TexSubImage2D(
                     OpenGl.GL_TEXTURE_2D,
                     0,
-                    r.x,
-                    r.y,
-                    r.w,
-                    r.h,
+                    region.X,
+                    region.Y,
+                    region.Width,
+                    region.Height,
                     (int)OpenGl.GL_RGBA,
                     OpenGl.GL_UNSIGNED_BYTE,
-                    (void*)tex.GetPixelsAt(r.x, r.y)
+                    (void*)tex.GetPixelsAt(region.X, region.Y)
                 );
             }
             OpenGl.PixelStorei(OpenGl.GL_UNPACK_ROW_LENGTH, 0);
-            tex.SetStatus(ImTextureStatus.OK);
+            tex.Status = ImGuiTextureStatus.Ok;
 
             OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, (uint)lastGlTextureId); // Restore state
         }
-        else if (tex is { Status: ImTextureStatus.WantDestroy, UnusedFrames: > 0 })
+        else if (tex.Status == ImGuiTextureStatus.WantDestroy && tex.UnusedFrames > 0)
             DestroyTexture(tex);
     }
 
@@ -354,22 +357,20 @@ public partial class OpenGlBackend : IRendererBackend
         OpenGl.DeleteBuffers([_vertexBuffer, _indexBuffer]);
 
         // Destroy all textures
-        var textures = ImGui.GetPlatformIO().Textures;
-        foreach (var tex in textures)
+        for (var i = 0; i < ImGui.PlatformTextureCount; i++)
         {
-            if (tex.RefCount is 1)
+            var tex = ImGui.GetPlatformTexture(i);
+            if (tex.RefCount == 1)
                 DestroyTexture(tex);
         }
     }
 
-    private static void DestroyTexture(ImTextureDataPtr tex)
+    private static void DestroyTexture(ImTextureData tex)
     {
-        var glTextureId = new GlTexture { Id = (uint)tex.TexID.Value };
+        var glTextureId = new GlTexture { Id = (uint)tex.TexID };
         OpenGl.DeleteTextures([glTextureId]);
-
-        // Clear identifiers and mark as destroyed (in order to allow e.g. calling InvalidateDeviceObjects while running)
-        tex.SetTexID(ImTextureID.Invalid);
-        tex.SetStatus(ImTextureStatus.Destroyed);
+        tex.TexID = 0;
+        tex.Status = ImGuiTextureStatus.Destroyed;
     }
 
     private Shader _shader;
@@ -576,9 +577,10 @@ public partial class OpenGlBackend : IRendererBackend
     //--------------------------------------------------------------------------------------------------------
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static unsafe void RenderWindow(ImGuiViewport* viewport)
+    private static void RenderWindow(nint viewport)
     {
-        if (!viewport->Flags.HasFlag(ImGuiViewportFlags.NoRendererClear))
+        var view = new ImGuiViewport(viewport);
+        if ((view.Flags & ImGuiViewportFlags.NoRendererClear) == 0)
         {
             OpenGl.ClearColor(new float4(float3.Zero, 1.0f));
             OpenGl.Clear(GlClearBit.Color);
@@ -586,16 +588,15 @@ public partial class OpenGlBackend : IRendererBackend
 
         var handle = GCHandle.FromIntPtr(ImGui.GetIO().BackendRendererUserData);
         if (handle.Target is not OpenGlBackend backend)
-            throw new Exception("Failed to retrieve OpenGL backend");
+            throw new InvalidOperationException("Failed to retrieve OpenGL backend");
 
-        backend.RenderDrawData(viewport->DrawData);
+        backend.RenderDrawData(view.DrawData);
     }
 
     private static unsafe void InitMultiViewportSupport()
     {
-        var platformIo = ImGui.GetPlatformIO();
-        delegate* unmanaged[Cdecl]<ImGuiViewport*, void> renderWindowFunction = &RenderWindow;
-        platformIo.Renderer_RenderWindow = (nint)renderWindowFunction;
+        delegate* unmanaged[Cdecl]<nint, void> renderWindowFunction = &RenderWindow;
+        ImGui.SetRendererRenderWindow((nint)renderWindowFunction);
     }
 
     private static void ShutdownMultiViewportSupport()

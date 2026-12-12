@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Brutal.ImPlot</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>Brutal.ImPlotApi</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Version>2026.12.12</Version>
+    <Authors>Liteboxnz</Authors>
+    <PackageId>LiteboxNZ.Brutal.ImPlot</PackageId>
+    <Description>ImPlot for BRUTAL. Compiled into the desktop imgui library and called through the shared C API. The generated pointer bindings are not part of this assembly. browser-wasm does not include ImPlot.</Description>
+    <PackageReadmeFile>PackageReadme.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <RepositoryUrl>https://github.com/Liteboxnz/BRUTAL</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Bindings\ImPlot.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Brutal.ImGui\Brutal.ImGui.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.Ahwoo.targets" Pack="true" PackagePath="buildTransitive\" />
+    <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

@@ -69,7 +69,7 @@ public static class ImDrawIdx
     public static int Size => Native.DrawIdxStride();
 }
 
-public readonly struct ImDrawList
+public readonly partial struct ImDrawList
 {
     private readonly nint _handle;
 

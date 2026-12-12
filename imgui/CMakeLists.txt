@@ -98,7 +98,56 @@ set(IMBIND_SOURCES
     "${IMGUI_DIR}/imgui_widgets.cpp"
     "${IMGUI_DIR}/imgui_demo.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/imbindings_api.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/imbindings_extra.cpp"
 )
+
+# Desktop builds FreeType and ImPlot into this same library. browser-wasm keeps
+# the core sources above and draws with the WebGPU backend.
+set(IMBIND_FREETYPE_TAG "VER-2-13-3")
+set(IMBIND_IMPLOT_TAG "v0.17")
+if(NOT EMSCRIPTEN)
+    include(FetchContent)
+    if(POLICY CMP0169)
+        cmake_policy(SET CMP0169 OLD)
+    endif()
+    # One CRT in both the static archive (NativeAOT) and the shared library.
+    # FreeType is linked into both, so they cannot mix /MT and /MD.
+    if(MSVC)
+        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    endif()
+    set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+    set(SKIP_INSTALL_ALL ON CACHE BOOL "" FORCE)
+    FetchContent_Declare(freetype
+        GIT_REPOSITORY https://github.com/freetype/freetype.git
+        GIT_TAG ${IMBIND_FREETYPE_TAG}
+        GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(freetype)
+    if(MSVC)
+        set_property(TARGET freetype PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    endif()
+
+    FetchContent_Declare(implot
+        GIT_REPOSITORY https://github.com/epezent/implot.git
+        GIT_TAG ${IMBIND_IMPLOT_TAG}
+        GIT_SHALLOW TRUE
+    )
+    FetchContent_GetProperties(implot)
+    if(NOT implot_POPULATED)
+        FetchContent_Populate(implot)
+    endif()
+
+    list(APPEND IMBIND_SOURCES
+        "${IMGUI_DIR}/misc/freetype/imgui_freetype.cpp"
+        "${implot_SOURCE_DIR}/implot.cpp"
+        "${implot_SOURCE_DIR}/implot_items.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/imbindings_desktop.cpp"
+    )
+endif()
 
 function(imbind_configure_library target)
     target_include_directories(${target} PUBLIC
@@ -134,6 +183,17 @@ if(MSVC)
     set_property(TARGET imgui PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
+if(NOT EMSCRIPTEN)
+    foreach(imbind_target imgui)
+        target_include_directories(${imbind_target} PRIVATE
+            "${IMGUI_DIR}/misc/freetype"
+            "${implot_SOURCE_DIR}"
+        )
+        target_link_libraries(${imbind_target} PRIVATE freetype)
+        target_compile_definitions(${imbind_target} PRIVATE IMBIND_HAS_FREETYPE IMBIND_HAS_IMPLOT)
+    endforeach()
+endif()
+
 install(TARGETS imgui ARCHIVE DESTINATION "native/${IMBIND_RID}")
 
 if(IMBIND_BUILD_SHARED AND NOT EMSCRIPTEN)
@@ -147,8 +207,14 @@ if(IMBIND_BUILD_SHARED AND NOT EMSCRIPTEN)
         WINDOWS_EXPORT_ALL_SYMBOLS ON
     )
     if(MSVC)
-        set_property(TARGET imgui_shared PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+        set_property(TARGET imgui_shared PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     endif()
+    target_include_directories(imgui_shared PRIVATE
+        "${IMGUI_DIR}/misc/freetype"
+        "${implot_SOURCE_DIR}"
+    )
+    target_link_libraries(imgui_shared PRIVATE freetype)
+    target_compile_definitions(imgui_shared PRIVATE IMBIND_HAS_FREETYPE IMBIND_HAS_IMPLOT)
     install(TARGETS imgui_shared
         RUNTIME DESTINATION "native/${IMBIND_RID}"
         LIBRARY DESTINATION "native/${IMBIND_RID}"
@@ -171,6 +237,7 @@ install(FILES
 
 install(FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/../Brutal.ImGui/buildTransitive/LiteboxNZ.Brutal.ImGui.targets"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../Brutal.ImGui/buildTransitive/LiteboxNZ.Brutal.ImGui.Ahwoo.targets"
     DESTINATION buildTransitive
 )
 
