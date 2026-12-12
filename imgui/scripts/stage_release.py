@@ -62,7 +62,7 @@ def main() -> int:
 
     layouts = {}
     include_src = None
-    targets_src = None
+    targets_dir = None
 
     for rid in REQUIRED:
         root = args.artifacts / f"native-{rid}"
@@ -77,7 +77,7 @@ def main() -> int:
             return 1
         if include_src is None:
             include_src = root / "include"
-            targets_src = root / "buildTransitive" / "LiteboxNZ.Brutal.ImGui.targets"
+            targets_dir = root / "buildTransitive"
 
     reference_text = types_blob(layouts[REFERENCE])
     for rid in DESKTOP:
@@ -94,7 +94,13 @@ def main() -> int:
         # long / wchar_t may differ (LLP64 vs LP64) as long as no probed struct uses them.
         print(f"{rid} matches {REFERENCE}")
 
-    if include_src is None or targets_src is None or not targets_src.is_file():
+    required_targets = (
+        "LiteboxNZ.Brutal.ImGui.targets",
+        "LiteboxNZ.Brutal.ImGui.Ahwoo.targets",
+    )
+    if include_src is None or targets_dir is None or any(
+        not (targets_dir / name).is_file() for name in required_targets
+    ):
         print("missing include tree or buildTransitive targets", file=sys.stderr)
         return 1
 
@@ -104,8 +110,10 @@ def main() -> int:
     (stage / "native").mkdir(parents=True)
     (stage / "layout").mkdir(parents=True)
     shutil.copytree(include_src, stage / "include")
-    (stage / "buildTransitive").mkdir()
-    shutil.copy2(targets_src, stage / "buildTransitive" / "LiteboxNZ.Brutal.ImGui.targets")
+    staged_targets = stage / "buildTransitive"
+    staged_targets.mkdir()
+    for name in required_targets:
+        shutil.copy2(targets_dir / name, staged_targets / name)
 
     for rid in REQUIRED:
         src = args.artifacts / f"native-{rid}" / "native" / rid
