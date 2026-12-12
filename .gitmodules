@@ -1,0 +1,6 @@
+[submodule "Brutal.ImGuizmo"]
+	path = Brutal.ImGuizmo
+	url = https://github.com/Liteboxnz/Brutal.ImGuizmo.git
+[submodule "Brutal.ImNodes"]
+	path = Brutal.ImNodes
+	url = https://github.com/Liteboxnz/Brutal.ImNodes.git
