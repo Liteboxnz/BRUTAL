@@ -33,8 +33,7 @@
     <PackageReference Include="Ahwoo.BRUTAL.Strings" Version="2026.10.2" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.Ahwoo.targets" Pack="true" PackagePath="buildTransitive\" />
-    <None Include="..\imgui\external\imgui\LICENSE.txt" Pack="true" PackagePath="\" />
+    <None Include="..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.Ahwoo.targets" Pack="true" PackagePath="buildTransitive\LiteboxNZ.Brutal.ImGui.Backends.targets" />
     <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
   </ItemGroup>

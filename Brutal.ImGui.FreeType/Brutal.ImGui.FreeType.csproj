@@ -24,7 +24,7 @@
     <ProjectReference Include="..\Brutal.ImGui\Brutal.ImGui.csproj" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.Ahwoo.targets" Pack="true" PackagePath="buildTransitive\" />
+    <None Include="..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.Ahwoo.targets" Pack="true" PackagePath="buildTransitive\LiteboxNZ.Brutal.ImGui.FreeType.targets" />
     <None Include="..\PackageReadme.md" Pack="true" PackagePath="\" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="\" />
   </ItemGroup>

@@ -184,9 +184,22 @@ jobs:
               "buildTransitive/LiteboxNZ.Brutal.ImGui.targets",
           )
           nupkgs = sorted(pathlib.Path("nupkg").glob("*.nupkg"))
-          if len(nupkgs) != 1:
-              raise SystemExit(f"expected one nupkg, found {nupkgs}")
-          with zipfile.ZipFile(nupkgs[0]) as package:
+          imgui_packages = [
+              path for path in nupkgs
+              if path.name.startswith("LiteboxNZ.Brutal.ImGui.")
+              and not path.name.startswith("LiteboxNZ.Brutal.ImGui.Backends.")
+              and not path.name.startswith("LiteboxNZ.Brutal.ImGui.FreeType.")
+          ]
+          if len(imgui_packages) != 1:
+              raise SystemExit(f"expected one LiteboxNZ.Brutal.ImGui package, found {imgui_packages}")
+          companions = ("LiteboxNZ.Brutal.ImGui.Backends.", "LiteboxNZ.Brutal.ImGui.FreeType.", "LiteboxNZ.Brutal.ImPlot.")
+          missing_packages = [
+              prefix for prefix in companions
+              if not any(path.name.startswith(prefix) for path in nupkgs)
+          ]
+          if missing_packages:
+              raise SystemExit("package output is missing: " + ", ".join(missing_packages))
+          with zipfile.ZipFile(imgui_packages[0]) as package:
               names = set(package.namelist())
           missing = [path for path in required if path not in names]
           if missing:
