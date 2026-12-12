@@ -266,7 +266,7 @@ jobs:
             Brutal.ImGuizmo/Brutal.ImGuizmo/Brutal.ImGuizmo.csproj \
             Brutal.ImNodes/Brutal.ImNodes/Brutal.ImNodes.csproj
           do
-            dotnet pack "$proj" -c Release -p:PackageVersion="${PACKAGE_VERSION}" -o nupkg
+            dotnet pack "$proj" -c Release -p:PackageVersion="${PACKAGE_VERSION}" -p:GeneratePackageOnBuild=false -o nupkg
           done
           python3 - <<'PY'
           import hashlib, pathlib, zipfile
