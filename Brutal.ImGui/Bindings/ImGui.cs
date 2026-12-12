@@ -34,6 +34,119 @@ public static class ImGui
     public static void SetNextWindowSize(Vec2 size, ImGuiCond cond = ImGuiCond.None) =>
         Native.SetNextWindowSize(size.X, size.Y, (int)cond);
 
+    public static void SetNextWindowPos(Vec2 pos, ImGuiCond cond = ImGuiCond.None) =>
+        Native.SetNextWindowPos(pos.X, pos.Y, (int)cond);
+
+    public static void PushStyleColor(ImGuiCol idx, uint color) => Native.PushStyleColor((int)idx, color);
+
+    public static void PopStyleColor(int count = 1) => Native.PopStyleColor(count);
+
+    public static void PushStyleVar(ImGuiStyleVar idx, float value) => Native.PushStyleVarFloat((int)idx, value);
+
+    public static void PushStyleVar(ImGuiStyleVar idx, Vec2 value) => Native.PushStyleVarVec2((int)idx, value.X, value.Y);
+
+    public static void PopStyleVar(int count = 1) => Native.PopStyleVar(count);
+
+    public static unsafe bool BeginChild(ReadOnlySpan<byte> id, Vec2 size, ImGuiChildFlags childFlags, ImGuiWindowFlags windowFlags)
+    {
+        var buffer = stackalloc byte[id.Length + 1];
+        Utf8.Terminate(id, new Span<byte>(buffer, id.Length + 1));
+        return Native.BeginChild((nint)buffer, size.X, size.Y, (int)childFlags, (int)windowFlags) != 0;
+    }
+
+    public static void EndChild() => Native.EndChild();
+
+    public static void BeginGroup() => Native.BeginGroup();
+
+    public static void EndGroup() => Native.EndGroup();
+
+    public static unsafe void PushID(ReadOnlySpan<byte> id)
+    {
+        var buffer = stackalloc byte[id.Length + 1];
+        Utf8.Terminate(id, new Span<byte>(buffer, id.Length + 1));
+        Native.PushIdStr((nint)buffer);
+    }
+
+    public static void PushID(int id) => Native.PushIdInt(id);
+
+    public static void PopID() => Native.PopId();
+
+    public static void SetCursorPos(Vec2 pos) => Native.SetCursorPos(pos.X, pos.Y);
+
+    public static void SetCursorScreenPos(Vec2 pos) => Native.SetCursorScreenPos(pos.X, pos.Y);
+
+    public static Vec2 GetWindowSize()
+    {
+        Native.GetWindowSize(out var x, out var y);
+        return new Vec2(x, y);
+    }
+
+    public static Vec2 GetMousePos()
+    {
+        Native.GetMousePos(out var x, out var y);
+        return new Vec2(x, y);
+    }
+
+    public static Vec2 GetItemRectMin()
+    {
+        Native.GetItemRectMin(out var x, out var y);
+        return new Vec2(x, y);
+    }
+
+    public static Vec2 GetItemRectMax()
+    {
+        Native.GetItemRectMax(out var x, out var y);
+        return new Vec2(x, y);
+    }
+
+    public static bool IsWindowHovered(ImGuiHoveredFlags flags = ImGuiHoveredFlags.None) => Native.IsWindowHovered((int)flags) != 0;
+
+    public static bool IsWindowFocused(ImGuiFocusedFlags flags = ImGuiFocusedFlags.None) => Native.IsWindowFocused((int)flags) != 0;
+
+    public static bool IsMouseClicked(ImGuiMouseButton button, bool repeat = false) => Native.IsMouseClicked((int)button, repeat ? 1 : 0) != 0;
+
+    public static bool IsMouseReleased(ImGuiMouseButton button) => Native.IsMouseReleased((int)button) != 0;
+
+    public static bool IsMouseDown(ImGuiMouseButton button) => Native.IsMouseDown((int)button) != 0;
+
+    public static bool IsMouseDragging(ImGuiMouseButton button, float lockThreshold = -1f) => Native.IsMouseDragging((int)button, lockThreshold) != 0;
+
+    public static bool IsMouseHoveringRect(Vec2 min, Vec2 max, bool clip = true) =>
+        Native.IsMouseHoveringRect(min.X, min.Y, max.X, max.Y, clip ? 1 : 0) != 0;
+
+    public static bool IsAnyItemHovered() => Native.IsAnyItemHovered() != 0;
+
+    public static bool IsAnyItemActive() => Native.IsAnyItemActive() != 0;
+
+    public static bool IsItemActive() => Native.IsItemActive() != 0;
+
+    public static bool IsKeyPressed(ImGuiKey key) => Native.IsKeyPressed((int)key) != 0;
+
+    public static void SetNextFrameWantCaptureMouse(bool want) => Native.SetNextFrameWantCaptureMouse(want ? 1 : 0);
+
+    public static void SetNextItemWidth(float width) => Native.SetNextItemWidth(width);
+
+    public static uint ColorConvertFloat4ToU32(float r, float g, float b, float a) => Native.ColorConvertFloat4ToU32(r, g, b, a);
+
+    public static uint GetActiveId() => Native.GetActiveId();
+
+    public static nint GetHoveredWindow() => Native.GetHoveredWindow();
+
+    public static bool TryGetWindowInnerRect(nint window, out Vec2 min, out Vec2 max)
+    {
+        if (window == 0)
+        {
+            min = default;
+            max = default;
+            return false;
+        }
+
+        Native.WindowGetInnerRect(window, out var x1, out var y1, out var x2, out var y2);
+        min = new Vec2(x1, y1);
+        max = new Vec2(x2, y2);
+        return true;
+    }
+
     public static unsafe bool Begin(ReadOnlySpan<byte> name, ImGuiWindowFlags flags = ImGuiWindowFlags.None)
     {
         var buffer = stackalloc byte[name.Length + 1];
@@ -239,6 +352,24 @@ public static class ImGui
         }
 
         public static void DockBuilderFinish(uint nodeId) => Native.DockBuilderFinish(nodeId);
+
+        public static unsafe uint GetIdWithSeed(ReadOnlySpan<byte> strId, uint seed)
+        {
+            var buffer = stackalloc byte[strId.Length + 1];
+            Utf8.Terminate(strId, new Span<byte>(buffer, strId.Length + 1));
+            return Native.GetIdWithSeedStr((nint)buffer, seed);
+        }
+
+        public static uint GetIdWithSeed(string strId, uint seed)
+        {
+            var bytes = Encoding.UTF8.GetBytes(strId);
+            return GetIdWithSeed(bytes, seed);
+        }
+
+        public static uint GetIdWithSeed(int id, uint seed) => Native.GetIdWithSeedInt(id, seed);
+
+        public static bool ItemAdd(Vec2 min, Vec2 max, uint id) =>
+            Native.ItemAdd(min.X, min.Y, max.X, max.Y, id) != 0;
     }
 
     internal static unsafe string FromUtf8(nint pointer)

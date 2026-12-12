@@ -3,6 +3,7 @@
 #include "imgui.h"
 #include "imgui_internal.h"
 
+#include <cstring>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -455,4 +456,331 @@ void igDrawList_ChannelsMerge(void* draw_list)
     ImDrawList* list = list_of(draw_list);
     if (list)
         list->ChannelsMerge();
+}
+
+int igDrawList_GetChannelCount(void* draw_list)
+{
+    ImDrawList* list = list_of(draw_list);
+    return list ? list->_Splitter._Count : 0;
+}
+
+void igDrawList_GrowChannels(void* draw_list, int num_channels)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (!list || num_channels <= 0)
+        return;
+
+    ImDrawListSplitter& splitter = list->_Splitter;
+    if (splitter._Count <= 1)
+    {
+        splitter.Split(list, num_channels + 1);
+        return;
+    }
+
+    int old_capacity = splitter._Channels.Size;
+    int old_count = splitter._Count;
+    int requested = old_count + num_channels;
+    if (old_capacity < requested)
+        splitter._Channels.resize(requested);
+    splitter._Count = requested;
+
+    for (int i = old_count; i < requested; i++)
+    {
+        if (i < old_capacity)
+        {
+            splitter._Channels[i]._CmdBuffer.resize(0);
+            splitter._Channels[i]._IdxBuffer.resize(0);
+        }
+
+        ImDrawCmd cmd;
+        cmd.ClipRect = list->_CmdHeader.ClipRect;
+        cmd.TexRef = list->_CmdHeader.TexRef;
+        cmd.VtxOffset = list->_CmdHeader.VtxOffset;
+        splitter._Channels[i]._CmdBuffer.push_back(cmd);
+    }
+}
+
+void igDrawList_SwapChannels(void* draw_list, int lhs_idx, int rhs_idx)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (!list || lhs_idx == rhs_idx)
+        return;
+
+    ImDrawListSplitter& splitter = list->_Splitter;
+    if (lhs_idx < 0 || rhs_idx < 0 || lhs_idx >= splitter._Count || rhs_idx >= splitter._Count)
+        return;
+
+    splitter._Channels[lhs_idx]._CmdBuffer.swap(splitter._Channels[rhs_idx]._CmdBuffer);
+    splitter._Channels[lhs_idx]._IdxBuffer.swap(splitter._Channels[rhs_idx]._IdxBuffer);
+    if (splitter._Current == lhs_idx)
+        splitter._Current = rhs_idx;
+    else if (splitter._Current == rhs_idx)
+        splitter._Current = lhs_idx;
+}
+
+void* igDrawList_GetOwnerWindow(void* draw_list)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (!list || list->_OwnerName == nullptr)
+        return nullptr;
+    return ImGui::FindWindowByName(list->_OwnerName);
+}
+
+void igDrawList_AddQuad(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, unsigned int color, float thickness)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddQuad(ImVec2(ax, ay), ImVec2(bx, by), ImVec2(cx, cy), ImVec2(dx, dy), color, thickness);
+}
+
+void igDrawList_AddQuadFilled(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, unsigned int color)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddQuadFilled(ImVec2(ax, ay), ImVec2(bx, by), ImVec2(cx, cy), ImVec2(dx, dy), color);
+}
+
+void igDrawList_AddTriangle(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, unsigned int color, float thickness)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddTriangle(ImVec2(ax, ay), ImVec2(bx, by), ImVec2(cx, cy), color, thickness);
+}
+
+void igDrawList_AddBezierCubic(void* draw_list, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, unsigned int color, float thickness, int num_segments)
+{
+    ImDrawList* list = list_of(draw_list);
+    if (list)
+        list->AddBezierCubic(ImVec2(x1, y1), ImVec2(x2, y2), ImVec2(x3, y3), ImVec2(x4, y4), color, thickness, num_segments);
+}
+
+void igSetNextWindowPos(float x, float y, int cond)
+{
+    ImGui::SetNextWindowPos(ImVec2(x, y), cond);
+}
+
+void igPushStyleColor(int idx, unsigned int col)
+{
+    ImGui::PushStyleColor(idx, col);
+}
+
+void igPopStyleColor(int count)
+{
+    ImGui::PopStyleColor(count);
+}
+
+void igPushStyleVarFloat(int idx, float value)
+{
+    ImGui::PushStyleVar(idx, value);
+}
+
+void igPushStyleVarVec2(int idx, float x, float y)
+{
+    ImGui::PushStyleVar(idx, ImVec2(x, y));
+}
+
+void igPopStyleVar(int count)
+{
+    ImGui::PopStyleVar(count);
+}
+
+int igBeginChild(const char* str_id, float width, float height, int child_flags, int window_flags)
+{
+    return ImGui::BeginChild(str_id, ImVec2(width, height), child_flags, window_flags) ? 1 : 0;
+}
+
+void igEndChild(void)
+{
+    ImGui::EndChild();
+}
+
+void igBeginGroup(void)
+{
+    ImGui::BeginGroup();
+}
+
+void igEndGroup(void)
+{
+    ImGui::EndGroup();
+}
+
+void igPushIDStr(const char* str_id)
+{
+    ImGui::PushID(str_id);
+}
+
+void igPushIDInt(int id)
+{
+    ImGui::PushID(id);
+}
+
+void igPopID(void)
+{
+    ImGui::PopID();
+}
+
+void igSetCursorPos(float x, float y)
+{
+    ImGui::SetCursorPos(ImVec2(x, y));
+}
+
+void igSetCursorScreenPos(float x, float y)
+{
+    ImGui::SetCursorScreenPos(ImVec2(x, y));
+}
+
+void igGetWindowSize(float* x, float* y)
+{
+    write_vec2(ImGui::GetWindowSize(), x, y);
+}
+
+void igGetMousePos(float* x, float* y)
+{
+    write_vec2(ImGui::GetMousePos(), x, y);
+}
+
+void igGetItemRectMin(float* x, float* y)
+{
+    write_vec2(ImGui::GetItemRectMin(), x, y);
+}
+
+void igGetItemRectMax(float* x, float* y)
+{
+    write_vec2(ImGui::GetItemRectMax(), x, y);
+}
+
+int igIsWindowHovered(int flags)
+{
+    return ImGui::IsWindowHovered(flags) ? 1 : 0;
+}
+
+int igIsWindowFocused(int flags)
+{
+    return ImGui::IsWindowFocused(flags) ? 1 : 0;
+}
+
+int igIsMouseClicked(int button, int repeat)
+{
+    return ImGui::IsMouseClicked(button, repeat != 0) ? 1 : 0;
+}
+
+int igIsMouseReleased(int button)
+{
+    return ImGui::IsMouseReleased(button) ? 1 : 0;
+}
+
+int igIsMouseDown(int button)
+{
+    return ImGui::IsMouseDown(button) ? 1 : 0;
+}
+
+int igIsMouseDragging(int button, float lock_threshold)
+{
+    return ImGui::IsMouseDragging(button, lock_threshold) ? 1 : 0;
+}
+
+int igIsMouseHoveringRect(float x1, float y1, float x2, float y2, int clip)
+{
+    return ImGui::IsMouseHoveringRect(ImVec2(x1, y1), ImVec2(x2, y2), clip != 0) ? 1 : 0;
+}
+
+int igIsAnyItemHovered(void)
+{
+    return ImGui::IsAnyItemHovered() ? 1 : 0;
+}
+
+int igIsAnyItemActive(void)
+{
+    return ImGui::IsAnyItemActive() ? 1 : 0;
+}
+
+int igIsItemActive(void)
+{
+    return ImGui::IsItemActive() ? 1 : 0;
+}
+
+int igIsKeyPressed(int key)
+{
+    return ImGui::IsKeyPressed((ImGuiKey)key) ? 1 : 0;
+}
+
+void igSetNextFrameWantCaptureMouse(int want)
+{
+    ImGui::SetNextFrameWantCaptureMouse(want != 0);
+}
+
+void igSetNextItemWidth(float width)
+{
+    ImGui::SetNextItemWidth(width);
+}
+
+unsigned int igColorConvertFloat4ToU32(float r, float g, float b, float a)
+{
+    return ImGui::ColorConvertFloat4ToU32(ImVec4(r, g, b, a));
+}
+
+unsigned int igGetIDWithSeedStr(const char* str_id, unsigned int seed)
+{
+    if (str_id == nullptr)
+        return seed;
+    const char* end = str_id + strlen(str_id);
+    return ImGui::GetIDWithSeed(str_id, end, seed);
+}
+
+unsigned int igGetIDWithSeedInt(int n, unsigned int seed)
+{
+    return ImGui::GetIDWithSeed(n, seed);
+}
+
+int igItemAdd(float x1, float y1, float x2, float y2, unsigned int id)
+{
+    return ImGui::ItemAdd(ImRect(ImVec2(x1, y1), ImVec2(x2, y2)), id) ? 1 : 0;
+}
+
+unsigned int igGetActiveId(void)
+{
+    ImGuiContext* ctx = ImGui::GetCurrentContext();
+    return ctx ? ctx->ActiveId : 0;
+}
+
+void* igGetHoveredWindow(void)
+{
+    ImGuiContext* ctx = ImGui::GetCurrentContext();
+    return ctx ? ctx->HoveredWindow : nullptr;
+}
+
+void igWindow_GetInnerRect(void* window, float* x1, float* y1, float* x2, float* y2)
+{
+    ImGuiWindow* item = static_cast<ImGuiWindow*>(window);
+    if (!item)
+    {
+        write_vec2(ImVec2(0.f, 0.f), x1, y1);
+        write_vec2(ImVec2(0.f, 0.f), x2, y2);
+        return;
+    }
+
+    write_vec2(item->InnerRect.Min, x1, y1);
+    write_vec2(item->InnerRect.Max, x2, y2);
+}
+
+int igIo_GetMouseDown(void* io, int button)
+{
+    ImGuiIO* input = static_cast<ImGuiIO*>(io);
+    if (!input || button < 0 || button >= IM_ARRAYSIZE(input->MouseDown))
+        return 0;
+    return input->MouseDown[button] ? 1 : 0;
+}
+
+int igIo_GetKeyCtrl(void* io)
+{
+    ImGuiIO* input = static_cast<ImGuiIO*>(io);
+    return input && input->KeyCtrl ? 1 : 0;
+}
+
+float igIo_GetMouseDragMaxDistanceSqr(void* io, int button)
+{
+    ImGuiIO* input = static_cast<ImGuiIO*>(io);
+    if (!input || button < 0 || button >= IM_ARRAYSIZE(input->MouseDragMaxDistanceSqr))
+        return 0.f;
+    return input->MouseDragMaxDistanceSqr[button];
 }

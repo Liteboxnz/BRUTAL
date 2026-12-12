@@ -171,4 +171,154 @@ internal static partial class Native
 
     [LibraryImport(Lib, EntryPoint = "igDrawList_ChannelsMerge")]
     internal static partial void DrawListChannelsMerge(nint drawList);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_GetChannelCount")]
+    internal static partial int DrawListGetChannelCount(nint drawList);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_GrowChannels")]
+    internal static partial void DrawListGrowChannels(nint drawList, int numChannels);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_SwapChannels")]
+    internal static partial void DrawListSwapChannels(nint drawList, int lhs, int rhs);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_GetOwnerWindow")]
+    internal static partial nint DrawListGetOwnerWindow(nint drawList);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_AddQuad")]
+    internal static partial void DrawListAddQuad(nint drawList, float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, uint color, float thickness);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_AddQuadFilled")]
+    internal static partial void DrawListAddQuadFilled(nint drawList, float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, uint color);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_AddTriangle")]
+    internal static partial void DrawListAddTriangle(nint drawList, float ax, float ay, float bx, float by, float cx, float cy, uint color, float thickness);
+
+    [LibraryImport(Lib, EntryPoint = "igDrawList_AddBezierCubic")]
+    internal static partial void DrawListAddBezierCubic(nint drawList, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, uint color, float thickness, int numSegments);
+
+    [LibraryImport(Lib, EntryPoint = "igSetNextWindowPos")]
+    internal static partial void SetNextWindowPos(float x, float y, int cond);
+
+    [LibraryImport(Lib, EntryPoint = "igPushStyleColor")]
+    internal static partial void PushStyleColor(int idx, uint col);
+
+    [LibraryImport(Lib, EntryPoint = "igPopStyleColor")]
+    internal static partial void PopStyleColor(int count);
+
+    [LibraryImport(Lib, EntryPoint = "igPushStyleVarFloat")]
+    internal static partial void PushStyleVarFloat(int idx, float value);
+
+    [LibraryImport(Lib, EntryPoint = "igPushStyleVarVec2")]
+    internal static partial void PushStyleVarVec2(int idx, float x, float y);
+
+    [LibraryImport(Lib, EntryPoint = "igPopStyleVar")]
+    internal static partial void PopStyleVar(int count);
+
+    [LibraryImport(Lib, EntryPoint = "igBeginChild")]
+    internal static partial int BeginChild(nint strId, float width, float height, int childFlags, int windowFlags);
+
+    [LibraryImport(Lib, EntryPoint = "igEndChild")]
+    internal static partial void EndChild();
+
+    [LibraryImport(Lib, EntryPoint = "igBeginGroup")]
+    internal static partial void BeginGroup();
+
+    [LibraryImport(Lib, EntryPoint = "igEndGroup")]
+    internal static partial void EndGroup();
+
+    [LibraryImport(Lib, EntryPoint = "igPushIDStr")]
+    internal static partial void PushIdStr(nint strId);
+
+    [LibraryImport(Lib, EntryPoint = "igPushIDInt")]
+    internal static partial void PushIdInt(int id);
+
+    [LibraryImport(Lib, EntryPoint = "igPopID")]
+    internal static partial void PopId();
+
+    [LibraryImport(Lib, EntryPoint = "igSetCursorPos")]
+    internal static partial void SetCursorPos(float x, float y);
+
+    [LibraryImport(Lib, EntryPoint = "igSetCursorScreenPos")]
+    internal static partial void SetCursorScreenPos(float x, float y);
+
+    [LibraryImport(Lib, EntryPoint = "igGetWindowSize")]
+    internal static partial void GetWindowSize(out float x, out float y);
+
+    [LibraryImport(Lib, EntryPoint = "igGetMousePos")]
+    internal static partial void GetMousePos(out float x, out float y);
+
+    [LibraryImport(Lib, EntryPoint = "igGetItemRectMin")]
+    internal static partial void GetItemRectMin(out float x, out float y);
+
+    [LibraryImport(Lib, EntryPoint = "igGetItemRectMax")]
+    internal static partial void GetItemRectMax(out float x, out float y);
+
+    [LibraryImport(Lib, EntryPoint = "igIsWindowHovered")]
+    internal static partial int IsWindowHovered(int flags);
+
+    [LibraryImport(Lib, EntryPoint = "igIsWindowFocused")]
+    internal static partial int IsWindowFocused(int flags);
+
+    [LibraryImport(Lib, EntryPoint = "igIsMouseClicked")]
+    internal static partial int IsMouseClicked(int button, int repeat);
+
+    [LibraryImport(Lib, EntryPoint = "igIsMouseReleased")]
+    internal static partial int IsMouseReleased(int button);
+
+    [LibraryImport(Lib, EntryPoint = "igIsMouseDown")]
+    internal static partial int IsMouseDown(int button);
+
+    [LibraryImport(Lib, EntryPoint = "igIsMouseDragging")]
+    internal static partial int IsMouseDragging(int button, float lockThreshold);
+
+    [LibraryImport(Lib, EntryPoint = "igIsMouseHoveringRect")]
+    internal static partial int IsMouseHoveringRect(float x1, float y1, float x2, float y2, int clip);
+
+    [LibraryImport(Lib, EntryPoint = "igIsAnyItemHovered")]
+    internal static partial int IsAnyItemHovered();
+
+    [LibraryImport(Lib, EntryPoint = "igIsAnyItemActive")]
+    internal static partial int IsAnyItemActive();
+
+    [LibraryImport(Lib, EntryPoint = "igIsItemActive")]
+    internal static partial int IsItemActive();
+
+    [LibraryImport(Lib, EntryPoint = "igIsKeyPressed")]
+    internal static partial int IsKeyPressed(int key);
+
+    [LibraryImport(Lib, EntryPoint = "igSetNextFrameWantCaptureMouse")]
+    internal static partial void SetNextFrameWantCaptureMouse(int want);
+
+    [LibraryImport(Lib, EntryPoint = "igSetNextItemWidth")]
+    internal static partial void SetNextItemWidth(float width);
+
+    [LibraryImport(Lib, EntryPoint = "igColorConvertFloat4ToU32")]
+    internal static partial uint ColorConvertFloat4ToU32(float r, float g, float b, float a);
+
+    [LibraryImport(Lib, EntryPoint = "igGetIDWithSeedStr")]
+    internal static partial uint GetIdWithSeedStr(nint strId, uint seed);
+
+    [LibraryImport(Lib, EntryPoint = "igGetIDWithSeedInt")]
+    internal static partial uint GetIdWithSeedInt(int n, uint seed);
+
+    [LibraryImport(Lib, EntryPoint = "igItemAdd")]
+    internal static partial int ItemAdd(float x1, float y1, float x2, float y2, uint id);
+
+    [LibraryImport(Lib, EntryPoint = "igGetActiveId")]
+    internal static partial uint GetActiveId();
+
+    [LibraryImport(Lib, EntryPoint = "igGetHoveredWindow")]
+    internal static partial nint GetHoveredWindow();
+
+    [LibraryImport(Lib, EntryPoint = "igWindow_GetInnerRect")]
+    internal static partial void WindowGetInnerRect(nint window, out float x1, out float y1, out float x2, out float y2);
+
+    [LibraryImport(Lib, EntryPoint = "igIo_GetMouseDown")]
+    internal static partial int IoGetMouseDown(nint io, int button);
+
+    [LibraryImport(Lib, EntryPoint = "igIo_GetKeyCtrl")]
+    internal static partial int IoGetKeyCtrl(nint io);
+
+    [LibraryImport(Lib, EntryPoint = "igIo_GetMouseDragMaxDistanceSqr")]
+    internal static partial float IoGetMouseDragMaxDistanceSqr(nint io, int button);
 }

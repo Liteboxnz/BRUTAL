@@ -41,6 +41,11 @@ public enum ImGuiWindowFlags
     NoBackground = 1 << 7,
     NoSavedSettings = 1 << 8,
     NoMouseInputs = 1 << 9,
+    NoFocusOnAppearing = 1 << 12,
+    NoBringToFrontOnFocus = 1 << 13,
+    NoNavInputs = 1 << 16,
+    NoNavFocus = 1 << 17,
+    NoInputs = NoMouseInputs | NoNavInputs | NoNavFocus,
 }
 
 /// <summary>
@@ -301,7 +306,49 @@ public enum ImDrawFlags
 {
     None = 0,
     Closed = 1 << 9,
+    RoundCornersTop = 1 << 4 | 1 << 5,
     RoundCornersAll = 1 << 4 | 1 << 5 | 1 << 6 | 1 << 7,
+}
+
+public enum ImGuiCol
+{
+    Text = 0,
+    WindowBg = 2,
+    ChildBg = 3,
+    Border = 5,
+}
+
+public enum ImGuiStyleVar
+{
+    WindowPadding = 2,
+    WindowRounding = 3,
+    FramePadding = 11,
+}
+
+public enum ImGuiMouseButton
+{
+    Left = 0,
+    Right = 1,
+    Middle = 2,
+}
+
+[Flags]
+public enum ImGuiChildFlags
+{
+    None = 0,
+    Borders = 1 << 0,
+}
+
+[Flags]
+public enum ImGuiHoveredFlags
+{
+    None = 0,
+}
+
+[Flags]
+public enum ImGuiFocusedFlags
+{
+    None = 0,
 }
 
 public static class ImGuiMod

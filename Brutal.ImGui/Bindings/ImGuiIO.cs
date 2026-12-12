@@ -113,6 +113,12 @@ public readonly struct ImGuiIO
 
     public float MouseWheel => Native.IoGetMouseWheel(_handle);
 
+    public bool IsMouseDown(int button) => Native.IoGetMouseDown(_handle, button) != 0;
+
+    public bool KeyCtrl => Native.IoGetKeyCtrl(_handle) != 0;
+
+    public float MouseDragMaxDistanceSqr(int button) => Native.IoGetMouseDragMaxDistanceSqr(_handle, button);
+
     public Vec2 MouseDelta
     {
         get

@@ -80,4 +80,24 @@ public readonly partial struct ImDrawList
     public void ChannelsSetCurrent(int channel) => Native.DrawListChannelsSetCurrent(_handle, channel);
 
     public void ChannelsMerge() => Native.DrawListChannelsMerge(_handle);
+
+    public int ChannelCount => Native.DrawListGetChannelCount(_handle);
+
+    public void GrowChannels(int count) => Native.DrawListGrowChannels(_handle, count);
+
+    public void SwapChannels(int lhs, int rhs) => Native.DrawListSwapChannels(_handle, lhs, rhs);
+
+    public nint OwnerWindow => Native.DrawListGetOwnerWindow(_handle);
+
+    public void AddQuad(Vec2 a, Vec2 b, Vec2 c, Vec2 d, uint color, float thickness = 1f) =>
+        Native.DrawListAddQuad(_handle, a.X, a.Y, b.X, b.Y, c.X, c.Y, d.X, d.Y, color, thickness);
+
+    public void AddQuadFilled(Vec2 a, Vec2 b, Vec2 c, Vec2 d, uint color) =>
+        Native.DrawListAddQuadFilled(_handle, a.X, a.Y, b.X, b.Y, c.X, c.Y, d.X, d.Y, color);
+
+    public void AddTriangle(Vec2 a, Vec2 b, Vec2 c, uint color, float thickness = 1f) =>
+        Native.DrawListAddTriangle(_handle, a.X, a.Y, b.X, b.Y, c.X, c.Y, color, thickness);
+
+    public void AddBezierCubic(Vec2 p1, Vec2 p2, Vec2 p3, Vec2 p4, uint color, float thickness, int numSegments = 0) =>
+        Native.DrawListAddBezierCubic(_handle, p1.X, p1.Y, p2.X, p2.Y, p3.X, p3.Y, p4.X, p4.Y, color, thickness, numSegments);
 }

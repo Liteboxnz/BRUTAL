@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Brutal.ImNodes</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Brutal.ImNodesApi</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Version>2026.12.12</Version>
+    <Authors>Liteboxnz</Authors>
+    <PackageId>LiteboxNZ.Brutal.ImNodes</PackageId>
+    <Description>imnodes for BRUTAL. Draws through LiteboxNZ.Brutal.ImGui. Reference that package as well. This package removes Ahwoo's ImGui assemblies from the compile and copy-local sets.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <RepositoryUrl>https://github.com/Liteboxnz/BRUTAL</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\Package\LICENSE.md" Pack="true" PackagePath="\" />
+    <None Include="..\Package\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Brutal.ImGui\Brutal.ImGui.csproj" PrivateAssets="all" />
+    <PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\Brutal.ImGui\buildTransitive\LiteboxNZ.Brutal.ImGui.Ahwoo.targets" Pack="true" PackagePath="buildTransitive\LiteboxNZ.Brutal.ImNodes.targets" />
+  </ItemGroup>
+</Project>

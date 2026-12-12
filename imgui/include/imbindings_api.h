@@ -197,6 +197,57 @@ void igDrawList_PathStroke(void* draw_list, unsigned int color, int flags, float
 void igDrawList_ChannelsSplit(void* draw_list, int count);
 void igDrawList_ChannelsSetCurrent(void* draw_list, int channel);
 void igDrawList_ChannelsMerge(void* draw_list);
+int igDrawList_GetChannelCount(void* draw_list);
+void igDrawList_GrowChannels(void* draw_list, int num_channels);
+void igDrawList_SwapChannels(void* draw_list, int lhs, int rhs);
+void* igDrawList_GetOwnerWindow(void* draw_list);
+void igDrawList_AddQuad(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, unsigned int color, float thickness);
+void igDrawList_AddQuadFilled(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, unsigned int color);
+void igDrawList_AddTriangle(void* draw_list, float ax, float ay, float bx, float by, float cx, float cy, unsigned int color, float thickness);
+void igDrawList_AddBezierCubic(void* draw_list, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, unsigned int color, float thickness, int num_segments);
+
+void igSetNextWindowPos(float x, float y, int cond);
+void igPushStyleColor(int idx, unsigned int col);
+void igPopStyleColor(int count);
+void igPushStyleVarFloat(int idx, float value);
+void igPushStyleVarVec2(int idx, float x, float y);
+void igPopStyleVar(int count);
+int igBeginChild(const char* str_id, float width, float height, int child_flags, int window_flags);
+void igEndChild(void);
+void igBeginGroup(void);
+void igEndGroup(void);
+void igPushIDStr(const char* str_id);
+void igPushIDInt(int id);
+void igPopID(void);
+void igSetCursorPos(float x, float y);
+void igSetCursorScreenPos(float x, float y);
+void igGetWindowSize(float* x, float* y);
+void igGetMousePos(float* x, float* y);
+void igGetItemRectMin(float* x, float* y);
+void igGetItemRectMax(float* x, float* y);
+int igIsWindowHovered(int flags);
+int igIsWindowFocused(int flags);
+int igIsMouseClicked(int button, int repeat);
+int igIsMouseReleased(int button);
+int igIsMouseDown(int button);
+int igIsMouseDragging(int button, float lock_threshold);
+int igIsMouseHoveringRect(float x1, float y1, float x2, float y2, int clip);
+int igIsAnyItemHovered(void);
+int igIsAnyItemActive(void);
+int igIsItemActive(void);
+int igIsKeyPressed(int key);
+void igSetNextFrameWantCaptureMouse(int want);
+void igSetNextItemWidth(float width);
+unsigned int igColorConvertFloat4ToU32(float r, float g, float b, float a);
+unsigned int igGetIDWithSeedStr(const char* str_id, unsigned int seed);
+unsigned int igGetIDWithSeedInt(int n, unsigned int seed);
+int igItemAdd(float x1, float y1, float x2, float y2, unsigned int id);
+unsigned int igGetActiveId(void);
+void* igGetHoveredWindow(void);
+void igWindow_GetInnerRect(void* window, float* x1, float* y1, float* x2, float* y2);
+int igIo_GetMouseDown(void* io, int button);
+int igIo_GetKeyCtrl(void* io);
+float igIo_GetMouseDragMaxDistanceSqr(void* io, int button);
 
 // Desktop exports. browser-wasm does not link these; the FreeType and ImPlot
 // assemblies are the only callers, and the web target does not reference them.
