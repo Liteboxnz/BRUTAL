@@ -56,4 +56,6 @@
   <ItemGroup Condition="'$(_BrutalImGuiRid)' != 'browser-wasm' and '$(PublishAot)' != 'true' and '$(BrutalImGuiShared)' != '' and Exists('$(BrutalImGuiShared)')">
     <Content Include="$(BrutalImGuiShared)" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Import Project="LiteboxNZ.Brutal.ImGui.Ahwoo.targets" />
 </Project>

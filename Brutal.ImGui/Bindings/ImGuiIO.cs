@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Brutal.Numerics;
 
 namespace Brutal.ImGuiApi;
 
@@ -56,12 +57,14 @@ public readonly struct ImGuiIO
         set => Native.IoSetDeltaTime(_handle, value);
     }
 
-    public Vec2 MousePos
+    public float Framerate => DeltaTime > 0f ? 1f / DeltaTime : 0f;
+
+    public float2 MousePos
     {
         get
         {
             Native.IoGetMousePos(_handle, out var x, out var y);
-            return new Vec2(x, y);
+            return new float2(x, y);
         }
     }
 
@@ -116,6 +119,12 @@ public readonly struct ImGuiIO
     public bool IsMouseDown(int button) => Native.IoGetMouseDown(_handle, button) != 0;
 
     public bool KeyCtrl => Native.IoGetKeyCtrl(_handle) != 0;
+
+    public bool KeyAlt => Native.IoGetKeyAlt(_handle) != 0;
+
+    public bool KeyShift => Native.IoGetKeyShift(_handle) != 0;
+
+    public bool WantTextInput => Native.IoGetWantTextInput(_handle) != 0;
 
     public float MouseDragMaxDistanceSqr(int button) => Native.IoGetMouseDragMaxDistanceSqr(_handle, button);
 

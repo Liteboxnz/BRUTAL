@@ -1,11 +1,12 @@
 ﻿using System.Text;
+using Brutal.Numerics;
 
 namespace Brutal.ImGuiApi;
 
 /// <summary>
 /// Dear ImGui entry points. Labels are UTF-8. A <c>u8</c> literal is accepted and terminated here.
 /// </summary>
-public static class ImGui
+public static partial class ImGui
 {
     public static nint CreateContext(nint sharedFontAtlas = 0) => Native.CreateContext(sharedFontAtlas);
 
@@ -47,7 +48,7 @@ public static class ImGui
 
     public static void PopStyleVar(int count = 1) => Native.PopStyleVar(count);
 
-    public static unsafe bool BeginChild(ReadOnlySpan<byte> id, Vec2 size, ImGuiChildFlags childFlags, ImGuiWindowFlags windowFlags)
+    public static unsafe bool BeginChild(ReadOnlySpan<byte> id, Vec2 size = default, ImGuiChildFlags childFlags = ImGuiChildFlags.None, ImGuiWindowFlags windowFlags = ImGuiWindowFlags.None)
     {
         var buffer = stackalloc byte[id.Length + 1];
         Utf8.Terminate(id, new Span<byte>(buffer, id.Length + 1));
@@ -59,6 +60,8 @@ public static class ImGui
     public static void BeginGroup() => Native.BeginGroup();
 
     public static void EndGroup() => Native.EndGroup();
+
+    public static void PushID(string id) => PushID(Encoding.UTF8.GetBytes(id));
 
     public static unsafe void PushID(ReadOnlySpan<byte> id)
     {
@@ -75,16 +78,16 @@ public static class ImGui
 
     public static void SetCursorScreenPos(Vec2 pos) => Native.SetCursorScreenPos(pos.X, pos.Y);
 
-    public static Vec2 GetWindowSize()
+    public static float2 GetWindowSize()
     {
         Native.GetWindowSize(out var x, out var y);
-        return new Vec2(x, y);
+        return new float2(x, y);
     }
 
-    public static Vec2 GetMousePos()
+    public static float2 GetMousePos()
     {
         Native.GetMousePos(out var x, out var y);
-        return new Vec2(x, y);
+        return new float2(x, y);
     }
 
     public static Vec2 GetItemRectMin()
@@ -120,7 +123,7 @@ public static class ImGui
 
     public static bool IsItemActive() => Native.IsItemActive() != 0;
 
-    public static bool IsKeyPressed(ImGuiKey key) => Native.IsKeyPressed((int)key) != 0;
+    public static bool IsKeyPressed(ImGuiKey key, bool repeat = true) => Native.IsKeyPressed((int)key, repeat ? 1 : 0) != 0;
 
     public static void SetNextFrameWantCaptureMouse(bool want) => Native.SetNextFrameWantCaptureMouse(want ? 1 : 0);
 
@@ -181,6 +184,8 @@ public static class ImGui
         Native.TextUnformatted((nint)buffer, 0);
     }
 
+    public static bool Button(string label, Vec2 size = default) => Button(Encoding.UTF8.GetBytes(label), size);
+
     public static unsafe bool Button(ReadOnlySpan<byte> label, Vec2 size = default)
     {
         var buffer = stackalloc byte[label.Length + 1];
@@ -190,6 +195,9 @@ public static class ImGui
 
     public static void SameLine(float offsetFromStartX = 0f, float spacing = -1f) =>
         Native.SameLine(offsetFromStartX, spacing);
+
+    public static bool SliderFloat(string label, ref float value, float min, float max) =>
+        SliderFloat(Encoding.UTF8.GetBytes(label), ref value, min, max);
 
     public static unsafe bool SliderFloat(ReadOnlySpan<byte> label, ref float value, float min, float max)
     {
@@ -227,12 +235,16 @@ public static class ImGui
         return changed;
     }
 
+    public static bool TreeNode(string label) => TreeNode(Encoding.UTF8.GetBytes(label));
+
     public static unsafe bool TreeNode(ReadOnlySpan<byte> label)
     {
         var buffer = stackalloc byte[label.Length + 1];
         Utf8.Terminate(label, new Span<byte>(buffer, label.Length + 1));
         return Native.TreeNode((nint)buffer) != 0;
     }
+
+    public static bool TreeNodeEx(string label, ImGuiTreeNodeFlags flags) => TreeNodeEx(Encoding.UTF8.GetBytes(label), flags);
 
     public static unsafe bool TreeNodeEx(ReadOnlySpan<byte> label, ImGuiTreeNodeFlags flags)
     {
@@ -243,12 +255,18 @@ public static class ImGui
 
     public static void TreePop() => Native.TreePop();
 
+    public static bool CollapsingHeader(string label, ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags.None) =>
+        CollapsingHeader(Encoding.UTF8.GetBytes(label), flags);
+
     public static unsafe bool CollapsingHeader(ReadOnlySpan<byte> label, ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags.None)
     {
         var buffer = stackalloc byte[label.Length + 1];
         Utf8.Terminate(label, new Span<byte>(buffer, label.Length + 1));
         return Native.CollapsingHeader((nint)buffer, (int)flags) != 0;
     }
+
+    public static bool BeginTable(ReadOnlySpan<byte> id, int columns, ImGuiTableFlags flags, float2? outerSize, float innerWidth) =>
+        BeginTable(id, columns, flags, outerSize ?? default, innerWidth);
 
     public static unsafe bool BeginTable(ReadOnlySpan<byte> id, int columns, ImGuiTableFlags flags = ImGuiTableFlags.None, Vec2 outerSize = default, float innerWidth = 0f)
     {
@@ -303,16 +321,16 @@ public static class ImGui
 
     public static ImDrawList GetWindowDrawList() => new(Native.GetWindowDrawList());
 
-    public static Vec2 GetContentRegionAvail()
+    public static float2 GetContentRegionAvail()
     {
         Native.GetContentRegionAvail(out var x, out var y);
-        return new Vec2(x, y);
+        return new float2(x, y);
     }
 
-    public static Vec2 GetCursorScreenPos()
+    public static float2 GetCursorScreenPos()
     {
         Native.GetCursorScreenPos(out var x, out var y);
-        return new Vec2(x, y);
+        return new float2(x, y);
     }
 
     public static ImGuiViewport GetMainViewport() => new(Native.GetMainViewport());
@@ -337,6 +355,14 @@ public static class ImGui
 
         public static uint DockBuilderSplitNode(uint nodeId, ImGuiDir direction, float sizeRatio, out uint idAtDir, out uint idOpposite) =>
             Native.DockBuilderSplitNode(nodeId, (int)direction, sizeRatio, out idAtDir, out idOpposite);
+
+        public static uint DockBuilderSplitNode(ImGuiID nodeId, ImGuiDir direction, float sizeRatio, out ImGuiID idAtDir, out ImGuiID idOpposite)
+        {
+            var result = DockBuilderSplitNode((uint)nodeId, direction, sizeRatio, out uint atDir, out uint opposite);
+            idAtDir = atDir;
+            idOpposite = opposite;
+            return result;
+        }
 
         public static unsafe void DockBuilderDockWindow(ReadOnlySpan<byte> windowName, uint nodeId)
         {

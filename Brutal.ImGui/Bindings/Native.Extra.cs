@@ -284,7 +284,7 @@ internal static partial class Native
     internal static partial int IsItemActive();
 
     [LibraryImport(Lib, EntryPoint = "igIsKeyPressed")]
-    internal static partial int IsKeyPressed(int key);
+    internal static partial int IsKeyPressed(int key, int repeat);
 
     [LibraryImport(Lib, EntryPoint = "igSetNextFrameWantCaptureMouse")]
     internal static partial void SetNextFrameWantCaptureMouse(int want);

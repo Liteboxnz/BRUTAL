@@ -15,6 +15,9 @@
     <Compile Include="Bindings\*.cs" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
+  </ItemGroup>
+  <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>ImGuiNativeRoot</_Parameter1>
       <_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\imgui\dist\native\'))</_Parameter2>

@@ -699,9 +699,9 @@ int igIsItemActive(void)
     return ImGui::IsItemActive() ? 1 : 0;
 }
 
-int igIsKeyPressed(int key)
+int igIsKeyPressed(int key, int repeat)
 {
-    return ImGui::IsKeyPressed((ImGuiKey)key) ? 1 : 0;
+    return ImGui::IsKeyPressed((ImGuiKey)key, repeat != 0) ? 1 : 0;
 }
 
 void igSetNextFrameWantCaptureMouse(int want)
@@ -783,4 +783,254 @@ float igIo_GetMouseDragMaxDistanceSqr(void* io, int button)
     if (!input || button < 0 || button >= IM_ARRAYSIZE(input->MouseDragMaxDistanceSqr))
         return 0.f;
     return input->MouseDragMaxDistanceSqr[button];
+}
+
+void igStyleColorsDark(void)
+{
+    ImGui::StyleColorsDark();
+}
+
+static float* style_float(ImGuiStyle& style, int field)
+{
+    switch (field)
+    {
+    case 0: return &style.WindowRounding;
+    case 1: return &style.ChildRounding;
+    case 2: return &style.PopupRounding;
+    case 3: return &style.FrameRounding;
+    case 4: return &style.GrabRounding;
+    case 5: return &style.TabRounding;
+    case 6: return &style.ScrollbarRounding;
+    case 7: return &style.WindowBorderSize;
+    default: return nullptr;
+    }
+}
+
+static ImVec2* style_vec2(ImGuiStyle& style, int field)
+{
+    switch (field)
+    {
+    case 0: return &style.FramePadding;
+    case 1: return &style.ItemSpacing;
+    default: return nullptr;
+    }
+}
+
+void igStyle_SetFloat(int field, float value)
+{
+    if (float* slot = style_float(ImGui::GetStyle(), field))
+        *slot = value;
+}
+
+float igStyle_GetFloat(int field)
+{
+    float* slot = style_float(ImGui::GetStyle(), field);
+    return slot ? *slot : 0.f;
+}
+
+void igStyle_SetVec2(int field, float x, float y)
+{
+    if (ImVec2* slot = style_vec2(ImGui::GetStyle(), field))
+        *slot = ImVec2(x, y);
+}
+
+void igStyle_GetVec2(int field, float* x, float* y)
+{
+    ImVec2* slot = style_vec2(ImGui::GetStyle(), field);
+    write_vec2(slot ? *slot : ImVec2(0.f, 0.f), x, y);
+}
+
+void igStyle_SetColor(int index, float r, float g, float b, float a)
+{
+    ImGuiStyle& style = ImGui::GetStyle();
+    if (index >= 0 && index < ImGuiCol_COUNT)
+        style.Colors[index] = ImVec4(r, g, b, a);
+}
+
+void igStyle_GetColor(int index, float* r, float* g, float* b, float* a)
+{
+    ImVec4 color(0.f, 0.f, 0.f, 0.f);
+    if (index >= 0 && index < ImGuiCol_COUNT)
+        color = ImGui::GetStyle().Colors[index];
+    if (r) *r = color.x;
+    if (g) *g = color.y;
+    if (b) *b = color.z;
+    if (a) *a = color.w;
+}
+
+void igTextDisabled(const char* text) { ImGui::TextDisabled("%s", text ? text : ""); }
+void igTextWrapped(const char* text) { ImGui::TextWrapped("%s", text ? text : ""); }
+void igLabelText(const char* label, const char* text) { ImGui::LabelText(label ? label : "", "%s", text ? text : ""); }
+void igSeparator(void) { ImGui::Separator(); }
+void igSpacing(void) { ImGui::Spacing(); }
+void igDummy(float x, float y) { ImGui::Dummy(ImVec2(x, y)); }
+float igGetFrameHeight(void) { return ImGui::GetFrameHeight(); }
+float igGetFrameHeightWithSpacing(void) { return ImGui::GetFrameHeightWithSpacing(); }
+float igGetCursorPosX(void) { return ImGui::GetCursorPosX(); }
+void igSetCursorPosX(float x) { ImGui::SetCursorPosX(x); }
+float igGetWindowWidth(void) { return ImGui::GetWindowWidth(); }
+void igCalcTextSize(const char* text, float* x, float* y) { write_vec2(ImGui::CalcTextSize(text ? text : ""), x, y); }
+void igSetWindowFocus(const char* name) { ImGui::SetWindowFocus(name); }
+void igSetItemTooltip(const char* text) { ImGui::SetItemTooltip("%s", text ? text : ""); }
+void igSetNextWindowViewport(unsigned int id) { ImGui::SetNextWindowViewport(id); }
+int igIsItemHovered(int flags) { return ImGui::IsItemHovered((ImGuiHoveredFlags)flags) ? 1 : 0; }
+int igIsItemClicked(int button) { return ImGui::IsItemClicked((ImGuiMouseButton)button) ? 1 : 0; }
+int igIsItemDeactivatedAfterEdit(void) { return ImGui::IsItemDeactivatedAfterEdit() ? 1 : 0; }
+int igIsItemToggledOpen(void) { return ImGui::IsItemToggledOpen() ? 1 : 0; }
+int igIsKeyDown(int key) { return ImGui::IsKeyDown((ImGuiKey)key) ? 1 : 0; }
+int igIsMouseDoubleClicked(int button) { return ImGui::IsMouseDoubleClicked((ImGuiMouseButton)button) ? 1 : 0; }
+void igSetMouseCursor(int cursor) { ImGui::SetMouseCursor((ImGuiMouseCursor)cursor); }
+int igBeginMenuBar(void) { return ImGui::BeginMenuBar() ? 1 : 0; }
+void igEndMenuBar(void) { ImGui::EndMenuBar(); }
+int igBeginMenu(const char* label, int enabled) { return ImGui::BeginMenu(label ? label : "", enabled != 0) ? 1 : 0; }
+void igEndMenu(void) { ImGui::EndMenu(); }
+int igMenuItem(const char* label, const char* shortcut, int selected, int enabled)
+{
+    return ImGui::MenuItem(label ? label : "", shortcut, selected != 0, enabled != 0) ? 1 : 0;
+}
+void igBeginDisabled(int disabled) { ImGui::BeginDisabled(disabled != 0); }
+void igEndDisabled(void) { ImGui::EndDisabled(); }
+void igOpenPopup(const char* id, int flags) { ImGui::OpenPopup(id ? id : "", (ImGuiPopupFlags)flags); }
+int igBeginPopup(const char* id, int flags) { return ImGui::BeginPopup(id ? id : "", (ImGuiWindowFlags)flags) ? 1 : 0; }
+int igBeginPopupContextItem(const char* id, int flags) { return ImGui::BeginPopupContextItem(id, (ImGuiPopupFlags)flags) ? 1 : 0; }
+void igEndPopup(void) { ImGui::EndPopup(); }
+int igCheckbox(const char* label, uint8_t* value)
+{
+    bool flag = value && *value != 0;
+    int changed = ImGui::Checkbox(label ? label : "", &flag) ? 1 : 0;
+    if (value)
+        *value = flag ? 1 : 0;
+    return changed;
+}
+int igSelectable(const char* label, int selected, int flags, float width, float height)
+{
+    return ImGui::Selectable(label ? label : "", selected != 0, (ImGuiSelectableFlags)flags, ImVec2(width, height)) ? 1 : 0;
+}
+int igDragFloat(const char* label, float* value, float speed, float v_min, float v_max, const char* format)
+{
+    return ImGui::DragFloat(label ? label : "", value, speed, v_min, v_max, format) ? 1 : 0;
+}
+int igDragFloatN(const char* label, float* value, int components, float speed, float v_min, float v_max, const char* format)
+{
+    const char* name = label ? label : "";
+    if (components == 2)
+        return ImGui::DragFloat2(name, value, speed, v_min, v_max, format) ? 1 : 0;
+    if (components == 3)
+        return ImGui::DragFloat3(name, value, speed, v_min, v_max, format) ? 1 : 0;
+    return ImGui::DragFloat4(name, value, speed, v_min, v_max, format) ? 1 : 0;
+}
+int igDragInt(const char* label, int* value, float speed, int v_min, int v_max)
+{
+    return ImGui::DragInt(label ? label : "", value, speed, v_min, v_max) ? 1 : 0;
+}
+int igColorEdit3(const char* label, float* color) { return ImGui::ColorEdit3(label ? label : "", color) ? 1 : 0; }
+int igColorEdit4(const char* label, float* color) { return ImGui::ColorEdit4(label ? label : "", color) ? 1 : 0; }
+int igCombo(const char* label, int* current, const char* items)
+{
+    return ImGui::Combo(label ? label : "", current, items ? items : "") ? 1 : 0;
+}
+int igBeginCombo(const char* label, const char* preview, int flags)
+{
+    return ImGui::BeginCombo(label ? label : "", preview ? preview : "", (ImGuiComboFlags)flags) ? 1 : 0;
+}
+void igEndCombo(void) { ImGui::EndCombo(); }
+int igInputTextMultiline(const char* label, char* buffer, int buffer_size, float width, float height)
+{
+    return ImGui::InputTextMultiline(label ? label : "", buffer, (size_t)buffer_size, ImVec2(width, height)) ? 1 : 0;
+}
+int igInvisibleButton(const char* id, float width, float height)
+{
+    return ImGui::InvisibleButton(id ? id : "", ImVec2(width, height)) ? 1 : 0;
+}
+void igPushFont(void* font, float size) { ImGui::PushFont(static_cast<ImFont*>(font), size); }
+void igPopFont(void) { ImGui::PopFont(); }
+void* igGetFont(void) { return ImGui::GetFont(); }
+float igGetFontSize(void) { return ImGui::GetFontSize(); }
+void igPushItemWidth(float width) { ImGui::PushItemWidth(width); }
+void igPopItemWidth(void) { ImGui::PopItemWidth(); }
+void igPushTextWrapPos(float x) { ImGui::PushTextWrapPos(x); }
+void igPopTextWrapPos(void) { ImGui::PopTextWrapPos(); }
+void igSetItemDefaultFocus(void) { ImGui::SetItemDefaultFocus(); }
+void igSetNextItemOpen(int is_open, int cond) { ImGui::SetNextItemOpen(is_open != 0, (ImGuiCond)cond); }
+unsigned int igGetColorU32Col(int idx, float alpha_mul) { return ImGui::GetColorU32((ImGuiCol)idx, alpha_mul); }
+unsigned int igGetColorU32Vec4(float r, float g, float b, float a) { return ImGui::GetColorU32(ImVec4(r, g, b, a)); }
+void igImageTexture(uint64_t tex_id, float width, float height, float uv0_x, float uv0_y, float uv1_x, float uv1_y)
+{
+    ImGui::Image(ImTextureRef((ImTextureID)tex_id), ImVec2(width, height), ImVec2(uv0_x, uv0_y), ImVec2(uv1_x, uv1_y));
+}
+void igImageWithBg(uint64_t tex_id, float width, float height, float uv0_x, float uv0_y, float uv1_x, float uv1_y, float bg_r, float bg_g, float bg_b, float bg_a, float tint_r, float tint_g, float tint_b, float tint_a)
+{
+    ImGui::ImageWithBg(ImTextureRef((ImTextureID)tex_id), ImVec2(width, height), ImVec2(uv0_x, uv0_y), ImVec2(uv1_x, uv1_y), ImVec4(bg_r, bg_g, bg_b, bg_a), ImVec4(tint_r, tint_g, tint_b, tint_a));
+}
+void igTableSetupScrollFreeze(int cols, int rows) { ImGui::TableSetupScrollFreeze(cols, rows); }
+int igBeginDragDropSource(int flags) { return ImGui::BeginDragDropSource((ImGuiDragDropFlags)flags) ? 1 : 0; }
+int igSetDragDropPayload(const char* type, const void* data, int size)
+{
+    return ImGui::SetDragDropPayload(type ? type : "", data, (size_t)size) ? 1 : 0;
+}
+void igEndDragDropSource(void) { ImGui::EndDragDropSource(); }
+int igBeginDragDropTarget(void) { return ImGui::BeginDragDropTarget() ? 1 : 0; }
+void* igAcceptDragDropPayload(const char* type, int flags)
+{
+    return (void*)ImGui::AcceptDragDropPayload(type ? type : "", (ImGuiDragDropFlags)flags);
+}
+void* igGetDragDropPayload(void) { return (void*)ImGui::GetDragDropPayload(); }
+void igEndDragDropTarget(void) { ImGui::EndDragDropTarget(); }
+int igPayload_IsDataType(void* payload, const char* type)
+{
+    return payload && static_cast<ImGuiPayload*>(payload)->IsDataType(type ? type : "") ? 1 : 0;
+}
+int igPayload_IsDelivery(void* payload)
+{
+    return payload && static_cast<ImGuiPayload*>(payload)->IsDelivery() ? 1 : 0;
+}
+int igPayload_GetDataSize(void* payload)
+{
+    return payload ? static_cast<ImGuiPayload*>(payload)->DataSize : 0;
+}
+void* igPayload_GetData(void* payload)
+{
+    return payload ? static_cast<ImGuiPayload*>(payload)->Data : nullptr;
+}
+const char* igFont_GetDebugName(void* font)
+{
+    return font ? static_cast<ImFont*>(font)->GetDebugName() : "";
+}
+int igIo_GetKeyAlt(void* io)
+{
+    ImGuiIO* input = static_cast<ImGuiIO*>(io);
+    return input && input->KeyAlt ? 1 : 0;
+}
+int igIo_GetKeyShift(void* io)
+{
+    ImGuiIO* input = static_cast<ImGuiIO*>(io);
+    return input && input->KeyShift ? 1 : 0;
+}
+int igIo_GetWantTextInput(void* io)
+{
+    ImGuiIO* input = static_cast<ImGuiIO*>(io);
+    return input && input->WantTextInput ? 1 : 0;
+}
+void igDrawList_AddRectFilledMultiColor(void* draw_list, float x1, float y1, float x2, float y2, unsigned int ul, unsigned int ur, unsigned int br, unsigned int bl)
+{
+    list_of(draw_list)->AddRectFilledMultiColor(ImVec2(x1, y1), ImVec2(x2, y2), ul, ur, br, bl);
+}
+void igDrawList_AddImageQuad(void* draw_list, uint64_t tex_id, const float* pos, const float* uv, unsigned int color)
+{
+    list_of(draw_list)->AddImageQuad(
+        ImTextureRef((ImTextureID)tex_id),
+        ImVec2(pos[0], pos[1]), ImVec2(pos[2], pos[3]), ImVec2(pos[4], pos[5]), ImVec2(pos[6], pos[7]),
+        ImVec2(uv[0], uv[1]), ImVec2(uv[2], uv[3]), ImVec2(uv[4], uv[5]), ImVec2(uv[6], uv[7]),
+        color);
+}
+void igDrawList_AddTextFont(void* draw_list, void* font, float font_size, float x, float y, unsigned int color, const char* text, float wrap_width, const float* clip)
+{
+    ImVec4 clipRect;
+    const ImVec4* clipPtr = nullptr;
+    if (clip)
+    {
+        clipRect = ImVec4(clip[0], clip[1], clip[2], clip[3]);
+        clipPtr = &clipRect;
+    }
+    list_of(draw_list)->AddText(static_cast<ImFont*>(font), font_size, ImVec2(x, y), color, text ? text : "", nullptr, wrap_width, clipPtr);
 }

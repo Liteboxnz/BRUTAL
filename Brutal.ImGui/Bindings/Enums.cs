@@ -41,8 +41,10 @@ public enum ImGuiWindowFlags
     NoBackground = 1 << 7,
     NoSavedSettings = 1 << 8,
     NoMouseInputs = 1 << 9,
+    MenuBar = 1 << 10,
     NoFocusOnAppearing = 1 << 12,
     NoBringToFrontOnFocus = 1 << 13,
+    NoDocking = 1 << 19,
     NoNavInputs = 1 << 16,
     NoNavFocus = 1 << 17,
     NoInputs = NoMouseInputs | NoNavInputs | NoNavFocus,
@@ -93,7 +95,9 @@ public enum ImGuiTreeNodeFlags
     OpenOnArrow = 1 << 7,
     Leaf = 1 << 8,
     Bullet = 1 << 9,
+    AllowOverlap = 1 << 2,
     SpanAvailWidth = 1 << 11,
+    DrawLinesToNodes = 1 << 20,
     CollapsingHeader = Framed | NoTreePushOnOpen,
 }
 
@@ -294,6 +298,12 @@ public enum ImGuiDockNodeFlags
     DockSpace = 1 << 10,
 }
 
+public enum ImGuiDockNodeFlagsPrivate
+{
+    None = 0,
+    DockSpace = 1 << 10,
+}
+
 [Flags]
 public enum ImGuiViewportFlags
 {
@@ -313,16 +323,36 @@ public enum ImDrawFlags
 public enum ImGuiCol
 {
     Text = 0,
+    TextDisabled = 1,
     WindowBg = 2,
     ChildBg = 3,
+    PopupBg = 4,
     Border = 5,
+    FrameBg = 7,
+    TitleBg = 10,
+    TitleBgActive = 11,
+    MenuBarBg = 13,
+    Button = 22,
+    ButtonHovered = 23,
+    ButtonActive = 24,
+    Header = 25,
+    HeaderHovered = 26,
+    HeaderActive = 27,
+    Separator = 28,
+    TabHovered = 35,
+    Tab = 36,
+    TabSelected = 37,
+    DockingEmptyBg = 43,
+    DragDropTarget = 56,
 }
 
 public enum ImGuiStyleVar
 {
     WindowPadding = 2,
     WindowRounding = 3,
+    WindowBorderSize = 4,
     FramePadding = 11,
+    ItemSpacing = 14,
 }
 
 public enum ImGuiMouseButton
@@ -349,6 +379,32 @@ public enum ImGuiHoveredFlags
 public enum ImGuiFocusedFlags
 {
     None = 0,
+    ChildWindows = 1 << 0,
+    RootWindow = 1 << 1,
+    RootAndChildWindows = ChildWindows | RootWindow,
+}
+
+[Flags]
+public enum ImGuiSelectableFlags
+{
+    None = 0,
+    SpanAllColumns = 1 << 1,
+}
+
+[Flags]
+public enum ImGuiDragDropFlags
+{
+    None = 0,
+    AcceptBeforeDelivery = 1 << 10,
+    AcceptNoDrawDefaultRect = 1 << 11,
+}
+
+public enum ImGuiMouseCursor
+{
+    None = -1,
+    Arrow = 0,
+    TextInput = 1,
+    Hand = 7,
 }
 
 public static class ImGuiMod

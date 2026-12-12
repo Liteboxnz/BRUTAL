@@ -94,7 +94,17 @@ public readonly struct ImFontAtlas
 
     public void SetFontLoader(nint fontLoader) => Native.FontAtlasSetFontLoader(_handle, fontLoader);
 
-    public ImFont AddFontDefault() => new(Native.FontAtlasAddFontDefault(_handle));
+    public ImFont AddFontDefault(ImFontConfig config = default)
+    {
+        _ = config;
+        return new ImFont(Native.FontAtlasAddFontDefault(_handle));
+    }
+
+    public ImFont AddFontFromFileTTF(string filename, float sizePixels, ImFontConfig config, ReadOnlySpan<uint> glyphRanges)
+    {
+        _ = config;
+        return AddFontFromFileTTF(filename, sizePixels, glyphRanges);
+    }
 
     public unsafe ImFont AddFontFromFileTTF(ReadOnlySpan<byte> filename, float sizePixels, ReadOnlySpan<uint> glyphRanges = default)
     {
